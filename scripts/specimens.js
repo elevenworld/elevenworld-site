@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ELEVENWORLD — Interactive Engineering Specimens (Embedded in ADRs)
+   elevenworld — Interactive Engineering Specimens (Embedded in ADRs)
    ========================================================================== */
 
 window.ELEVEN_SPECIMENS = {

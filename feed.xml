@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>ElevenWorld — Engineering decisions</title>
+    <title>elevenworld — Engineering decisions</title>
     <link>https://elevenworld.dev/?lang=en</link>
     <language>en</language>
     <description>Engineering decisions, open-source AI tools, model evaluations and GEO experiments by elevenworld.</description>

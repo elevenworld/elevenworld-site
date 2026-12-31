@@ -86,6 +86,7 @@ for (const lang of ["zh", "en"]) {
       : "I’m elevenworld, a product designer and creator of AI products.";
     const doc = pageDocument({ route: "home", lang });
     assert.equal(doc.author, "elevenworld");
+    assert.match(data.ui[lang].siteTitle, /^elevenworld — /);
     assert.match(data.ui[lang].article.sealTitle, /\/\/ elevenworld\b/);
     assert.ok(journey);
     assert.equal(doc.excerpt, `${identity}\n\n${journey}`);

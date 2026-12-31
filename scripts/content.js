@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ELEVENWORLD — Bilingual Technical Monograph Repository (EN / zh-CN)
-   Replaces bycong.com and establishes ElevenWorld's global R&D flagship.
+   elevenworld — Bilingual Technical Monograph Repository (EN / zh-CN)
+   Replaces bycong.com and establishes elevenworld's global R&D flagship.
    ========================================================================== */
 
 const ELEVEN_AUTHOR = "elevenworld";
@@ -16,7 +16,7 @@ window.ELEVEN_DATA = {
 
   ui: {
     en: {
-      siteTitle: "ElevenWorld — Deterministic Systems, AI Agents & GEO Research",
+      siteTitle: "elevenworld — Deterministic Systems, AI Agents & GEO Research",
       siteDesc: `${ELEVEN_AUTHOR}’s engineering decisions and experiments in open-source AI, coding agents, model evaluation and fine-tuning, SEO and GEO.`,
       nav: {
         archive: "Decisions",
@@ -45,7 +45,7 @@ window.ELEVEN_DATA = {
         lanes: {
           naive: "Language model alone",
           naiveBadge: "Risk of drift and hallucinations",
-          det: "ElevenWorld’s two layers",
+          det: "elevenworld’s two layers",
           detBadge: "Rule checks passed ✓"
         }
       },
@@ -85,7 +85,7 @@ window.ELEVEN_DATA = {
     },
 
     zh: {
-      siteTitle: "ElevenWorld — 确定性系统、AI Agent 与 GEO 搜索实验手稿",
+      siteTitle: "elevenworld — 确定性系统、AI Agent 与 GEO 搜索实验手稿",
       siteDesc: "elevenworld 的硬核技术专著与工程决策账本：开源 AI、Coding Agent 规则关卡、模型评测微调与 SEO/GEO 双引擎可发现性研究。",
       nav: {
         archive: "决策档案",
@@ -114,7 +114,7 @@ window.ELEVEN_DATA = {
         lanes: {
           naive: "纯大模型概率猜测路径",
           naiveBadge: "多轮漂移 / 幻觉风险",
-          det: "ElevenWorld 双层契约路径",
+          det: "elevenworld 双层契约路径",
           detBadge: "确定性关卡验讫 ✓"
         }
       },
@@ -256,7 +256,7 @@ window.ELEVEN_DATA = {
           trigger: "Our technical reports ranked in the first two pages of Google results, but AI answers often left them out or misstated key figures.",
           chosen: "Use lean, semantic HTML with a summary of the decision and its measurements at the top. Add TechArticle JSON-LD, an /llms.txt index and a matching .md file for each article.",
           impact: "Useful information rose from 18% to 94% of the first chunk. Across 40 comparison queries, AI answers credited the correct source for a figure 3.1 times as often.",
-          artifact: "ElevenWorld’s static GEO build (/llms.txt)"
+          artifact: "elevenworld’s static GEO build (/llms.txt)"
         },
         factContract: {
           claim: "In our test, putting verifiable figures at the top of semantic HTML pages and publishing /posts/*.md mirrors yielded 3.1 times the accurate AI citation rate of conventional narrative blog posts.",
@@ -307,7 +307,7 @@ window.ELEVEN_DATA = {
           trigger: "高投入的一手技术复盘在 Google 能排进前两页，但在大模型搜索综合回答中却常被漏引，或被改错核心数据。",
           chosen: "零冗余静态语义化 HTML + 首屏 ADR 量化事实铭牌 + JSON-LD TechArticle 声明 + /llms.txt 与 1:1 .md 纯文本端点。",
           impact: "首块有效信息密度从 18% 提至 94%；40 组开发者对比查询下的精确数字归因率提升 3.1 倍。",
-          artifact: "ElevenWorld 静态 GEO 构建管线 (/llms.txt)"
+          artifact: "elevenworld 静态 GEO 构建管线 (/llms.txt)"
         },
         factContract: {
           claim: "在语义化 HTML 首屏前置可证伪的量化结论并同步暴露 /posts/*.md 纯净镜像，相比传统散文式技术博客可将 AI 搜索精确引用率提升 3.1 倍。",
@@ -919,7 +919,7 @@ window.ELEVEN_DATA = {
   protocol: {
     en: {
       title: "Four questions to ask before writing code for an AI product",
-      intro: "ElevenWorld is a bilingual home for the product decisions I first wrote about at bycong.com. I now also cover open-source AI engines, checks for coding agents, model evaluation and training, and experiments in how search engines and AI systems find and cite content.",
+      intro: "elevenworld is a bilingual home for the product decisions I first wrote about at bycong.com. I now also cover open-source AI engines, checks for coding agents, model evaluation and training, and experiments in how search engines and AI systems find and cite content.",
       creed: "If rules can calculate it, never let a model guess. Code determines the result. AI explains it in plain language.",
       questions: [
         {

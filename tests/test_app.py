@@ -1,5 +1,5 @@
 """
-Automated smoke & unit tests for ElevenWorld Render + Neon single-service deployment.
+Automated smoke & unit tests for elevenworld Render + Neon single-service deployment.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def test_geo_endpoints_and_bot_classification(client: TestClient, monkeypatch: p
 
     r_llms = client.get("/llms.txt", headers={"User-Agent": "Mozilla/5.0 PerplexityBot/1.0"})
     assert r_llms.status_code == 200
-    assert "ElevenWorld" in r_llms.text
+    assert r_llms.text.startswith("# elevenworld\n")
 
     r_md = client.get("/posts/adr-005.md", headers={"User-Agent": "ClaudeBot/1.0"})
     assert r_md.status_code == 200

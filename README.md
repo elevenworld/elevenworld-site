@@ -1,4 +1,4 @@
-# ElevenWorld — Deterministic Systems, AI Agents & GEO Research
+# elevenworld — Deterministic Systems, AI Agents & GEO Research
 
 Flagship bilingual (`EN` / `中文`) technical monograph site and GEO discovery testbed for [**elevenworld**](https://github.com/elevenworld).
 

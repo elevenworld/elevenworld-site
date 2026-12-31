@@ -1,5 +1,5 @@
 """
-Dual-backend telemetry store for ElevenWorld (Neon Postgres + Local JSONL fallback).
+Dual-backend telemetry store for elevenworld (Neon Postgres + Local JSONL fallback).
 Follows Yaomancy Handbook #20:
 - Uses DATABASE_URL (Neon Postgres) when configured.
 - Falls back transparently to local data/events.jsonl when DATABASE_URL is absent.

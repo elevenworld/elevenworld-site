@@ -1,5 +1,5 @@
 """
-ElevenWorld Single-Service FastAPI Application (Render + Neon Ready).
+elevenworld Single-Service FastAPI Application (Render + Neon Ready).
 Matches Yaomancy's deployment architecture:
   - Start command: uvicorn app.api.main:app --host 0.0.0.0 --port $PORT
   - Health check:  GET /health
@@ -30,7 +30,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 POSTS_DIR = ROOT_DIR / "posts"
 
 app = FastAPI(
-    title="ElevenWorld Monograph & GEO Server",
+    title="elevenworld Monograph & GEO Server",
     version="1.0.0",
     docs_url=None,
     redoc_url=None,

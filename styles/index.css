@@ -1,7 +1,7 @@
 /* ==========================================================================
-   ELEVENWORLD — "Stride & Horizon" Brand Design System  v2
+   elevenworld — "Stride & Horizon" Brand Design System  v2
    --------------------------------------------------------------------------
-   Derived from the ElevenWorld logo suite (assets/brand/):
+   Derived from the elevenworld logo suite (assets/brand/):
      • Stride Vermilion  #F44926 — the two striding "1" strokes
      • Horizon Cream     #F7F5EE — paper / reversed glyph
      • Carbon Ink        #171918 — wordmark & dark surface
@@ -678,6 +678,7 @@ input:focus-visible,
 }
 
 .kicker-left {
+  text-transform: none;
   display: inline-flex;
   align-items: center;
   gap: 10px;

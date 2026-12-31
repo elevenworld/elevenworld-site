@@ -1,4 +1,4 @@
-# Render Blueprint for ElevenWorld (Single-Service FastAPI + Optional Neon Postgres)
+# Render Blueprint for elevenworld (Single-Service FastAPI + Optional Neon Postgres)
 # Follows Yaomancy Render Dogfood & Neon Handbooks (#15 & #20)
 
 services:

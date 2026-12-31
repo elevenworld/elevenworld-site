@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ELEVENWORLD — Flagship Bilingual Monograph & Agent Contract Engine
+   elevenworld — Flagship Bilingual Monograph & Agent Contract Engine
    ========================================================================== */
 
 (function () {
@@ -555,7 +555,7 @@
           main.innerHTML = this.renderHomeView(ui);
       }
 
-      document.title = title ? title + " · ElevenWorld" : ui.siteTitle;
+      document.title = title ? title + " · elevenworld" : ui.siteTitle;
       document.querySelector('meta[name="description"]').content = description;
       if (chapter) main.insertAdjacentHTML("afterbegin", this.renderChapterHead(ui, chapter));
       this.renderFooter(ui);
@@ -589,10 +589,10 @@
       const header = document.getElementById("site-header");
       header.innerHTML = `
         <div class="shell header-inner">
-          <a href="#/" id="brand-home-link" class="brand-lockup" aria-label="ElevenWorld Home">
+          <a href="#/" id="brand-home-link" class="brand-lockup" aria-label="elevenworld Home">
             ${Brand.tile()}
             <div class="brand-text">
-              <span class="brand-name">ElevenWorld</span>
+              <span class="brand-name">elevenworld</span>
               ${Brand.wordmark("ew-wordmark", "elevenworld")}
             </div>
           </a>

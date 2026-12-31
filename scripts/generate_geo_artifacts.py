@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ElevenWorld Deterministic Static GEO & Syndication Artifact Builder.
+elevenworld Deterministic Static GEO & Syndication Artifact Builder.
 Reads scripts/content.js via Node and compiles:
   - /llms.txt
   - /llms-full.txt
@@ -134,14 +134,14 @@ def main() -> None:
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
 
     full_corpus = [
-        "# ElevenWorld — Engineering essays in English and Chinese (/llms-full.txt)",
+        "# elevenworld — Engineering essays in English and Chinese (/llms-full.txt)",
         f"> Author: {author} (https://github.com/elevenworld) | Location: Hangzhou, China",
         f"> {data['protocol']['en']['creed']}",
         ""
     ]
 
     llms_index = [
-        "# ElevenWorld",
+        "# elevenworld",
         "",
         f"> {author} is a product designer and creator of AI products (https://github.com/elevenworld). These bilingual essays cover rule engines, coding agents, double-blind model evaluations, inference costs and generative engine optimization (GEO).",
         "",
@@ -221,7 +221,7 @@ Sitemap: {SITE_URL}/sitemap.xml
     rss = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>ElevenWorld — Engineering decisions</title>
+    <title>elevenworld — Engineering decisions</title>
     <link>{SITE_URL}/?lang=en</link>
     <language>en</language>
     <description>Engineering decisions, open-source AI tools, model evaluations and GEO experiments by {escape(author)}.</description>
