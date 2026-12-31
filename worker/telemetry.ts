@@ -68,3 +68,20 @@ export async function summarize(url: string) {
     daily_trend: counts("day", 14),
   };
 }
+
+// Use calendar days in Shanghai. Return counts only, never user agents, raw
+// metadata or timestamps. Two 90-day periods fit in a single snapshot.
+export async function analytics(url: string) {
+  const sql = connection(url);
+  const as_of = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  const series = await sql`
+    SELECT to_char(created_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD') AS day,
+      event_type, split_part(path, '?', 1) AS path, bot_name, lang, count(*)::int AS n
+    FROM ew_telemetry_events
+    WHERE created_at >= ((${as_of}::date - 179)::timestamp AT TIME ZONE 'Asia/Shanghai')
+      AND created_at < ((${as_of}::date + 1)::timestamp AT TIME ZONE 'Asia/Shanghai')
+      AND event_type IN ('page_view','monograph_open','agent_contract_view','ai_bot_crawl','geo_mirror_fetch')
+    GROUP BY 1,2,3,4,5
+    ORDER BY 1`;
+  return { storage_backend: 'neon_postgres', as_of, series };
+}

@@ -1,87 +1,24 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>elevenworld · GEO and article analytics</title>
-  <link rel="stylesheet" href="/styles/index.css?v=20261231.3" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>数据分析中心 · elevenworld</title>
+  <link rel="icon" href="/assets/brand/elevenworld-avatar.svg">
+  <link rel="stylesheet" href="/styles/admin.css">
+  <script defer src="/scripts/language.js"></script>
+  <script defer src="/scripts/content.js"></script>
+  <script defer src="/scripts/life-notes.js"></script>
+  <script defer src="/scripts/analytics.js"></script>
+  <script defer src="/scripts/admin.js"></script>
 </head>
 <body>
-  <div class="paper-grain" aria-hidden="true"></div>
-  <main class="shell" style="padding: 52px 0 72px;">
-    <div class="monograph-kicker">
-      <span class="kicker-left"><span class="seal-square"></span>elevenworld // TELEMETRY &amp; AI CRAWLER LEDGER</span>
-      <a href="/" class="sys-link" data-en="← Back to the homepage">← 返回站点首页</a>
-    </div>
-
-    <h1 class="section-title" style="font-size: 1.9rem; margin-bottom: 10px;" data-en="GEO crawler activity and article views">
-      GEO 爬虫与手稿访问聚合统计 (/admin)
-    </h1>
-    <p class="section-sub" style="margin-bottom: 24px;"
-      data-en="View the latest 5,000 events. The result shows which data source was used.">
-      查看最近 5,000 条访问记录的汇总，查询结果会标明数据来源。
-    </p>
-
-    <div class="specimen-box" style="margin-top: 0;">
-      <div class="specimen-bar">
-        <span class="specimen-label">AUTHENTICATION // X-ADMIN-TOKEN</span>
-        <span id="backend-badge" class="badge-status" data-en="No query yet">未查询</span>
-      </div>
-      <div class="specimen-body">
-        <form id="admin-form" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;" onsubmit="loadStats(event)">
-          <input
-            id="token-input"
-            type="password"
-            placeholder="输入 ADMIN_TOKEN…"
-            style="flex:1;min-width:220px;padding:8px 12px;border:1px solid var(--rule-strong);border-radius:var(--radius-sm);background:var(--bg-paper);color:var(--ink-primary);font-family:var(--font-mono);font-size:0.8rem;"
-            required
-          />
-          <button type="submit" class="action-pill-btn" data-en="View statistics">查看聚合统计</button>
-        </form>
-        <pre id="stats-output" class="pipe-code" style="margin-top:16px;min-height:140px;" data-en="Enter the admin token to load /admin/stats.">等待输入 ADMIN_TOKEN 查询 /admin/stats ...</pre>
-      </div>
-    </div>
-  </main>
-
-  <script src="/scripts/language.js?v=20261231.4"></script>
-  <script>
-    const lang = window.ELEVEN_LANGUAGE.current();
-    const english = lang === "en";
-    document.querySelector(".sys-link").href = "/?lang=" + lang;
-    if (english) {
-      document.documentElement.lang = "en";
-      document.querySelectorAll("[data-en]").forEach(el => { el.textContent = el.dataset.en; });
-      document.getElementById("token-input").placeholder = "Enter ADMIN_TOKEN";
-    }
-
-    async function loadStats(e) {
-      e.preventDefault();
-      const token = document.getElementById("token-input").value.trim();
-      const out = document.getElementById("stats-output");
-      const badge = document.getElementById("backend-badge");
-      out.textContent = english ? "Loading…" : "加载中...";
-      try {
-        const res = await fetch("/admin/stats", {
-          headers: { "X-Admin-Token": token }
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          badge.className = "badge-status badge-rejected";
-          badge.textContent = "HTTP " + res.status;
-          out.textContent = JSON.stringify(data, null, 2);
-          return;
-        }
-        badge.className = "badge-status badge-verified";
-        const unit = english ? (data.total_events === 1 ? " event" : " events") : " 条记录";
-        badge.textContent = data.storage_backend + " · " + data.total_events + unit;
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        badge.className = "badge-status badge-rejected";
-        badge.textContent = "ERROR";
-        out.textContent = String(err);
-      }
-    }
-  </script>
+  <header id="top"></header>
+  <main id="main" class="wrap"></main>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <dialog id="guide"></dialog>
+  <noscript>请启用 JavaScript 查看统计。 Please enable JavaScript to view analytics.</noscript>
 </body>
 </html>

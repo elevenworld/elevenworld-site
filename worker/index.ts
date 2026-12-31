@@ -2,7 +2,7 @@ import english from "../index.html";
 import chinese from "../index.zh.html";
 import admin from "../app/api/admin.html";
 import sitemap from "../sitemap.xml";
-import { record, summarize, track, type Settings, type Visit } from "./telemetry";
+import { analytics, record, summarize, track, type Settings, type Visit } from "./telemetry";
 
 const monographs = (sitemap.match(/\/posts\/adr-\d+\.md<\/loc>/g) ?? []).length;
 
@@ -92,6 +92,9 @@ async function stats(request: Request, env: Settings, key: string) {
     return error(403, "Invalid ADMIN_TOKEN");
   }
   if (!env.DATABASE_URL) return error(503, "Storage unavailable");
+  if (new URL(request.url).searchParams.get("view") === "analytics") {
+    return json(await analytics(env.DATABASE_URL));
+  }
   return json(await summarize(env.DATABASE_URL));
 }
 

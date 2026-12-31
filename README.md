@@ -61,6 +61,12 @@ npm run dev
 
 Wrangler serves the site at `http://localhost:8787`. The homepage, articles, feeds and static assets work offline. For telemetry tests with real data, use a separate Neon branch with the existing telemetry schema. Set `DATABASE_URL` and `ADMIN_TOKEN` in an untracked `.dev.vars` file. Automated tests override these bindings and do not need database access.
 
+## Preview the analytics dashboard
+
+Run `npm run dev:admin` and open [the local demo](http://127.0.0.1:8787/admin?demo=1&lang=zh). The preview entry serves generated counts on loopback, with database and admin bindings disabled. It is excluded from the production build. For a real test use `npm run dev` with a separate Neon test branch and sign in at `/admin`.
+
+The bilingual dashboard keeps its token in memory and queries `/admin/stats?view=analytics` via the existing admin header. It compares 7, 30 or 90 calendar days including today with the preceding period, using UTC+8 and daily event aggregates. Page views include article opens. Crawler activity reflects user-agent matches and cannot establish citations. The original `/admin/stats` summary remains available.
+
 ## Deploy and verify
 
 Push to `main` in [elevenworld/elevenworld-site](https://github.com/elevenworld/elevenworld-site) to publish to [elevenworld.dev](https://elevenworld.dev/). Cloudflare Workers Builds runs `npm test && npm run check` from the repository root. The `pretest` script regenerates both language editions and stages public assets before the tests run. Only after the tests and TypeScript checks pass does Cloudflare run `npx wrangler deploy --keep-vars`. Preview branch builds are disabled.

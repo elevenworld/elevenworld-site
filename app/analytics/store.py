@@ -12,7 +12,7 @@ import json
 import logging
 import os
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -189,4 +189,49 @@ class TelemetryStore:
             "by_ai_bot": dict(by_bot.most_common(20)),
             "top_paths": dict(by_path.most_common(15)),
             "daily_trend": dict(sorted(by_day.items(), reverse=True)[:14]),
+        }
+
+    def analytics(self) -> dict[str, Any]:
+        """Same local reporting window as the Worker, without the legacy 5k cap."""
+        zone = timezone(timedelta(hours=8))
+        today = datetime.now(zone).date()
+        start = today - timedelta(days=179)
+        kinds = ("page_view", "monograph_open", "agent_contract_view", "ai_bot_crawl", "geo_mirror_fetch")
+        counts: Counter = Counter()
+        if self.database_url:
+            import psycopg
+
+            with psycopg.connect(self.database_url, connect_timeout=4) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT to_char(created_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD'),
+                               event_type, split_part(path, '?', 1), bot_name, lang, count(*)
+                        FROM ew_telemetry_events
+                        WHERE created_at >= %s AND created_at < %s AND event_type = ANY(%s)
+                        GROUP BY 1,2,3,4,5 ORDER BY 1
+                        """,
+                        (datetime.combine(start, datetime.min.time(), zone),
+                         datetime.combine(today + timedelta(days=1), datetime.min.time(), zone), list(kinds)),
+                    )
+                    for day, kind, path, bot, lang, count in cur:
+                        counts[day, kind, path, bot, lang] = count
+        elif self.jsonl_path.exists():
+            with self.jsonl_path.open(encoding="utf-8") as fh:
+                for line in fh:
+                    try:
+                        row = json.loads(line)
+                        day = datetime.fromisoformat(row["created_at"]).astimezone(zone).date()
+                        if start <= day <= today and row["event_type"] in kinds:
+                            path = str(row["path"]).split("?")[0]
+                            counts[day.isoformat(), row["event_type"], path, row.get("bot_name"), row.get("lang")] += 1
+                    except (KeyError, ValueError, TypeError):
+                        continue
+        return {
+            "storage_backend": self.backend_name,
+            "as_of": today.isoformat(),
+            "series": [
+                {"day": day, "event_type": kind, "path": path, "bot_name": bot, "lang": lang, "n": count}
+                for (day, kind, path, bot, lang), count in counts.items()
+            ],
         }

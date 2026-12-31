@@ -139,3 +139,31 @@ def test_client_events_and_optional_umami_injection(client: TestClient, monkeypa
     ev = client.post("/api/events", json={"event_type": "monograph_open", "path": "/essay/adr-004", "lang": "zh"})
     assert ev.status_code == 200
     assert ev.json()["status"] == "recorded"
+
+
+def test_analytics_report_protects_aggregates_and_uses_shanghai_days(client, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    path = "/admin/stats?view=analytics"
+    assert client.get(path).status_code == 503
+    monkeypatch.setenv("ADMIN_TOKEN", "local-check")
+    assert client.get(path).status_code == 403
+    today = datetime.now(timezone(timedelta(hours=8))).date()
+    utc_midnight = datetime.combine(today, datetime.min.time(), timezone.utc)
+    last_midnight = utc_midnight - timedelta(hours=8)
+    def item(stamp):
+        return json.dumps({"created_at": stamp.isoformat(), "event_type": "page_view",
+                           "path": "/life?private=query", "lang": "zh", "meta": {"ua_excerpt": "private"}})
+    main_mod.store.jsonl_path.write_text(
+        (item(last_midnight) + "\n") * 5001 + "broken\n"
+        + item(last_midnight - timedelta(seconds=1)) + "\n"
+        + item(last_midnight - timedelta(days=180)) + "\n"
+    )
+    res = client.get(path, headers={"X-Admin-Token": "local-check"})
+    assert res.status_code == 200
+    assert res.headers["Cache-Control"] == "no-store"
+    assert "private" not in res.text
+    assert res.json()["as_of"] == today.isoformat()
+    assert {d["day"]: d["n"] for d in res.json()["series"]} == {
+        today.isoformat(): 5001, (today - timedelta(days=1)).isoformat(): 1
+    }

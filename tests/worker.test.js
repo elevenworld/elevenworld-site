@@ -83,3 +83,18 @@ test("events reject invalid or oversized payloads and only acknowledge durable w
   assert.equal((await send({ event_type: "page_view", meta: { value: "x".repeat(16384) } })).status, 413);
   assert.equal((await send({ event_type: "page_view", path: "#/", lang: "en" })).status, 503);
 });
+
+test("analytics assets load, but dashboard queries stay protected and demo data is absent", async () => {
+  for (const path of ["/admin", "/scripts/admin.js", "/scripts/analytics.js", "/styles/admin.css"]) {
+    const response = await worker.fetch(path);
+    assert.equal(response.status, 200, path);
+  }
+  for (const path of ["/admin/preview-data", "/scripts/admin-preview.mjs"]) {
+    assert.equal((await worker.fetch(path)).status, 404);
+  }
+  for (const [token, status] of [["", 403], ["wrong", 403], ["test-only", 503]]) {
+    const res = await worker.fetch("/admin/stats?view=analytics", { headers: { "X-Admin-Token": token } });
+    assert.equal(res.status, status);
+    assert.equal(res.headers.get("Cache-Control"), "no-store");
+  }
+});

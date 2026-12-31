@@ -188,21 +188,28 @@ def record_client_event(payload: ClientEventIn, request: Request) -> JSONRespons
 
 @app.get("/admin/stats")
 def admin_stats(
+    view: str | None = Query(default=None),
     token: str | None = Query(default=None),
     x_admin_token: str | None = Header(default=None),
-) -> dict[str, Any]:
+) -> JSONResponse:
     expected = os.getenv("ADMIN_TOKEN", "").strip()
     if not expected:
         raise HTTPException(status_code=503, detail="ADMIN_TOKEN is not configured")
     provided = (x_admin_token or token or "").strip()
     if not provided or not hmac.compare_digest(provided, expected):
         raise HTTPException(status_code=403, detail="Invalid ADMIN_TOKEN")
-    return store.summarize()
+    if view == "analytics":
+        try:
+            return JSONResponse(store.analytics(), headers={"Cache-Control": "no-store"})
+        except Exception:
+            raise HTTPException(status_code=503, detail="Statistics unavailable") from None
+    return JSONResponse(store.summarize(), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/admin", response_class=HTMLResponse)
 def admin_page() -> HTMLResponse:
-    return HTMLResponse((ROOT_DIR / "app" / "api" / "admin.html").read_text(encoding="utf-8"))
+    return HTMLResponse((ROOT_DIR / "app" / "api" / "admin.html").read_text(encoding="utf-8"),
+                        headers={"Cache-Control": "no-store"})
 
 
 # Static directories for CSS, JS, and SVG assets

@@ -9,8 +9,8 @@ DIST = ROOT / "dist"
 
 def public_files():
     yield from ("robots.txt", "llms.txt", "llms-full.txt", "sitemap.xml", "feed.xml")
-    yield from ("styles/index.css", "styles/editions.css")
-    for script in ("app", "brand-mark", "chapter-art", "content", "contracts",
+    yield from ("styles/index.css", "styles/editions.css", "styles/admin.css")
+    for script in ("admin", "analytics", "app", "brand-mark", "chapter-art", "content", "contracts",
                    "hero-cycle", "landscape", "language", "life-notes", "specimens"):
         yield f"scripts/{script}.js"
     for image in (ROOT / "assets").rglob("*"):

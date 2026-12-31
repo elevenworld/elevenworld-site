@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "python3 scripts/generate_geo_artifacts.py && python3 scripts/build_assets.py",
+    "dev:admin": "npm run build && wrangler dev scripts/admin-preview.mjs --local --ip 127.0.0.1 --port 8787",
     "dev": "npm run build && wrangler dev --local",
     "check": "wrangler types && tsc --noEmit",
     "test": "node --test tests/*.test.js",
