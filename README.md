@@ -63,8 +63,12 @@ Wrangler serves the site at `http://localhost:8787`. The homepage, articles, fee
 
 ## Deploy and verify
 
+Push to `main` in [elevenworld/elevenworld-site](https://github.com/elevenworld/elevenworld-site) to publish to [elevenworld.dev](https://elevenworld.dev/). Cloudflare Workers Builds runs `npm test && npm run check` from the repository root. The `pretest` script regenerates both language editions and stages public assets before the tests run. Only after the tests and TypeScript checks pass does Cloudflare run `npx wrangler deploy --keep-vars`. Preview branch builds are disabled.
+
+Check the commit's Cloudflare status in GitHub and the corresponding version in the Worker's deployment history. If the build fails, inspect the build log before retrying. The last successful deployment stays live.
+
 1. Keep the production `DATABASE_URL` and `ADMIN_TOKEN` in the **elevenworld-site** Worker's encrypted secrets. Optional Umami injection requires both `ANALYTICS_SRC` and `ANALYTICS_WEBSITE_ID`.
-2. Run `npm run check`, `npm test` and `npx wrangler deploy --dry-run`. Review changes to the generated editions and GEO files. Use `npm run deploy` after Wrangler login for a manual release. The build stages only the assets listed in `scripts/build_assets.py`.
+2. Before pushing, run `npm test && npm run check` and review changes to the generated editions and GEO files. Run `npx wrangler deploy --dry-run` to inspect the bundle. Reserve `npm run deploy` for a manual release from a verified checkout if automatic deployment is unavailable.
 3. Verify [health](https://elevenworld.dev/health), [Chinese](https://elevenworld.dev/?lang=zh), [English](https://elevenworld.dev/?lang=en), [Markdown](https://elevenworld.dev/posts/adr-005.md) and the [admin dashboard](https://elevenworld.dev/admin). Health reports Worker configuration without querying Neon. Open an article, then refresh the dashboard to verify database access. Send the token in the `X-Admin-Token` header.
 4. Both proxied DNS records retain the standby Render origin. Worker routes in `wrangler.jsonc` cover both names. A Cloudflare 301 rule redirects `www.elevenworld.dev` to `elevenworld.dev` with the path and query preserved. Keep standalone workers.dev URLs disabled.
 
