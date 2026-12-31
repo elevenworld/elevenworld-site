@@ -1,8 +1,8 @@
-# ElevenWorld — Complete Bilingual Technical Monograph Corpus (/llms-full.txt)
+# ElevenWorld — Engineering essays in English and Chinese (/llms-full.txt)
 
 > Author: elevenworld (https://github.com/elevenworld) | Location: Hangzhou, China
 
-> Engineering Thesis: What rules can compute with certainty, never leave for models to guess. Code settles facts; AI speaks human.
+> If rules can calculate it, never let a model guess. Code determines the result. AI explains it in plain language.
 
 
 
@@ -14,20 +14,20 @@ author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-005
 raw_markdown: https://elevenworld.dev/posts/adr-005.md
-verified_delta_en: "3.1× GEO Citation Lift"
+verified_delta_en: "3.1× AI citation rate"
 verified_delta_zh: "AI 引用率 3.1×"
 ---
 
-# ADR-005: Designing Technical Writing for Dual Discovery: 90 Days of GEO Citation Experiments
+# ADR-005: Writing for search engines and AI answers — 90 days of GEO experiments
 # ADR-005 (中文): 面向双引擎被发现的技术写作：90 天 GEO（AI 搜索引用）对照实验总结
 
 ## Deterministic Fact Contract (EN / ZH)
 ```json
 {
   "en": {
-    "claim": "Front-loading falsifiable numeric claims in semantic HTML + exposing /posts/*.md mirrors increases verbatim LLM search citation accuracy by 3.1x over standard prose blogs.",
-    "sample": "24 technical pages monitored across 40 developer queries over 90 days on Google GSC, Perplexity, and ChatGPT Search.",
-    "boundary": "Applies to primary empirical engineering content; offers zero lift for generic rehashed tutorials that lack novel data."
+    "claim": "In our test, putting verifiable figures at the top of semantic HTML pages and publishing /posts/*.md mirrors yielded 3.1 times the accurate AI citation rate of conventional narrative blog posts.",
+    "sample": "We tracked 24 original engineering articles and 40 technical comparison queries for 90 days across Google Search Console, Perplexity and ChatGPT Search.",
+    "boundary": "We saw this effect in articles with original measurements or open-source work. Tutorials that repeated existing material saw almost no gain."
   },
   "zh": {
     "claim": "在语义化 HTML 首屏前置可证伪的量化结论并同步暴露 /posts/*.md 纯净镜像，相比传统散文式技术博客可将 AI 搜索精确引用率提升 3.1 倍。",
@@ -39,45 +39,49 @@ verified_delta_zh: "AI 引用率 3.1×"
 
 ---
 
-## English Monograph
+## English
 
-- **Trigger Problem**: High-effort technical essays ranked on Google page 1–2 but were either omitted or misquoted by LLM search synthesis.
-- **Chosen Architecture**: Static semantic HTML paired with front-loaded ADR claim cards, JSON-LD TechArticle facts, /llms.txt, and 1:1 raw .md endpoints.
-- **Measured Delta**: Signal-to-token density rose from 18% to 94%; verbatim numeric attribution across 40 test queries grew 3.1×.
-- **Verification Artifact**: `ElevenWorld Static GEO Pipeline (/llms.txt)`
+Traditional SEO focuses on where a link ranks. Generative engine optimization (GEO) focuses on whether a search retrieves the right passage and can verify its claims. With semantic HTML and matching Markdown pages, Perplexity and ChatGPT Search cited our original findings accurately 3.1 times as often.
 
-### 1. Retrieval Pipelines Do Not Read Like Browsers
+- **Problem**: Our technical reports ranked in the first two pages of Google results, but AI answers often left them out or misstated key figures.
+- **Decision**: Use lean, semantic HTML with a summary of the decision and its measurements at the top. Add TechArticle JSON-LD, an /llms.txt index and a matching .md file for each article.
+- **Measured results**: Useful information rose from 18% to 94% of the first chunk. Across 40 comparison queries, AI answers credited the correct source for a figure 3.1 times as often.
+- **Implementation**: `ElevenWorld’s static GEO build (/llms.txt)`
 
-When an engineer searches Google, they scan titles and click a link. When an engineer asks Perplexity, ChatGPT Search, or Google AI Overviews a comparative architecture question, a retrieval pipeline fetches top candidate URLs, strips boilerplate—often imperfectly—and slices the document into **fixed-window token chunks** for reranking.
+### 1. How AI search breaks a page into chunks
 
-In my initial audit of indie product and engineering blogs, two structural failures killed AI citation accuracy even when domain authority was healthy: **client-side hydration bloat** pushing primary conclusions past the first 2,500 bytes, and **narrative throat-clearing** where the actual benchmark numbers appeared 1,500 words below the thesis.
+Engineers using a search engine scan titles, follow a link and read the page. When someone asks Perplexity, ChatGPT Search or Google AI to compare architectures, the retrieval system fetches candidate pages and tries to strip out boilerplate. It then cuts the remaining text into **chunks of a fixed number of tokens** and sends them to a reranker.
 
-### 2. The Dual-Surface Architecture: Human Monograph + Agent Mirror
+In my review of independent product sites and technical blogs, two problems stood out. **Serialized data for client-side hydration** pushed key findings beyond the first 2,500 bytes. **Long introductions** often put 1,500 Chinese characters of background before the first measurement. The question and its answer ended up in separate chunks.
 
-Instead of stuffing keywords—which actively degrades credibility with both senior developers and modern rerankers—we treat every essay as a **two-interface artifact**:
+### 2. A readable page and a machine-readable copy
 
-> Rule 1 (Chunk-Zero Completeness): Within the first 220 tokens of the DOM, state the trigger problem, the chosen mechanism, the exact sample size, and at least one rejected alternative.
+Keyword stuffing hurts credibility with experienced developers and modern rerankers alike. I give each article **two ways in**, a page for readers and a clean copy for agents.
 
-Alongside the human-styled HTML page, the build script deterministically compiles a clean `/posts/adr-005.md` mirror and indexes every claim inside `/llms.txt` and `/llms-full.txt`. Try toggling the crawler lens below to see what a retrieval chunker actually ingests.
+> Rule 1. Make the first chunk self-contained. In the first 220 tokens of the DOM, state the problem, the approach you chose, the sample size and at least one alternative you ruled out.
 
-### 3. Why Recording Rejected Paths Boosts GEO Attribution
+Alongside the high-contrast reading view, the build script generates a Markdown copy at `/posts/adr-005.md` and collects the quantitative claims in `/llms.txt`. Switch between the two examples below to see what a crawler retrieves from each format.
 
-The most surprising finding from 90 days of query tracking was that **explicit negative evidence ("what failed and by how much")** is an extraordinary citation magnet. Developer queries to AI search engines are disproportionately contrastive: *"AST linter vs system prompt for Cursor rules"* or *"GFPGAN scratch failure modes"*.
+### 3. Why AI search cites evidence of what failed
+
+The most surprising finding in 90 days of tracking was how often AI search cited **evidence of what failed and by how much**. Most developer questions involved a comparison or a problem to solve. For example, *“Should I enforce Cursor rules with a long prompt or an AST check?”* or *“Why does GFPGAN leave creases in old photos?”*
 
 ```
-<!-- Linked Machine Mirror in <head> -->
+<!-- Declare the Markdown mirror in <head> -->
 <link rel="alternate" type="text/markdown" href="/posts/adr-005.md" title="LLM Fact Contract" />
 ```
 
-Because generic AI-generated SEO articles only describe happy-path tutorials, primary posts with quantified failure modes occupy an almost uncontested vector neighborhood during reranking.
+Mass-produced AI tutorials tend to cover only what worked. A report that names the alternatives it ruled out and puts numbers on their failures faces little competition when the reranker compares passages.
 
-### Graveyard of Rejected Paths (EN)
-- **Rejected A: Programmatic AI-Paraphrased Landing Pages** (`0% Retention / Indexed as Thin`): Tested generating 30 long-tail FAQ pages from templates. Both Google's helpful-content classifier and LLM rerankers discounted pages lacking unique numeric benchmarks or original code artifacts.
-- **Rejected B: Client-Side MDX Rendering (Heavy SPA Bundle)** (`38% Crawler Truncation`): Hydrating interactive charts before rendering prose inflated initial HTML payload with serialized props, pushing key findings out of fast edge-fetcher byte budgets.
+### Rejected approaches (EN)
+- **A. Generate long-tail FAQ pages from templates** (`0% valid citations · Risk of lower rankings`): We generated 30 FAQ pages from templates. Google’s helpful content system and AI rerankers both gave little weight to pages without original benchmarks or supporting code repositories.
+- **B. Render MDX entirely in the browser** (`38% of edge fetches cut short`): Tying article text to interactive components filled the initial HTML with serialized JSON. Fast crawlers often stopped reading before the article appeared.
 
 ---
 
 ## 中文技术手稿
+
+传统 SEO 优化的是链接排位，而生成式引擎优化（GEO）优化的是「检索分块命中率」与「事实可核验度」。这套 HTML + 原生 Markdown 镜像架构让一手技术结论在 Perplexity 与 ChatGPT Search 中的精确引用率提升了 3.1 倍。
 
 - **触发问题**：高投入的一手技术复盘在 Google 能排进前两页，但在大模型搜索综合回答中却常被漏引，或被改错核心数据。
 - **最终架构决策**：零冗余静态语义化 HTML + 首屏 ADR 量化事实铭牌 + JSON-LD TechArticle 声明 + /llms.txt 与 1:1 .md 纯文本端点。
@@ -122,20 +126,20 @@ author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-004
 raw_markdown: https://elevenworld.dev/posts/adr-004.md
-verified_delta_en: "-42% AI Code Bloat"
+verified_delta_en: "42% fewer redundant lines"
 verified_delta_zh: "冗余代码 -42%"
 ---
 
-# ADR-004: Why Style Prompts Drift After Turn 4: Enforcing Human-Grade Code with AST Gates (rulemason)
+# ADR-004: Why coding rules drift after turn four and how rulemason checks them
 # ADR-004 (中文): 为什么代码规范 Prompt 在第 4 轮后必然漂移：用确定性关卡替代长提示词（rulemason）
 
 ## Deterministic Fact Contract (EN / ZH)
 ```json
 {
   "en": {
-    "claim": "Deterministic post-edit AST and diff-budget gates outperform prompt-only AGENTS.md rules, reducing generated LOC by 42% after 4+ agent tool turns.",
-    "sample": "15 production Python/TypeScript refactor tasks × 4 coding agents = 60 controlled runs.",
-    "boundary": "Enforces structural simplicity, cyclomatic bounds, and dead-wrapper bans; domain architecture still requires human design review."
+    "claim": "After four or more rounds of tool calls, post-edit checks on the abstract syntax tree (AST) and the size of the diff reduced redundant generated lines by 42% on average compared with AGENTS.md instructions alone.",
+    "sample": "Four coding agents each completed 15 production Python and TypeScript refactoring tasks, for 60 controlled runs.",
+    "boundary": "The checks catch redundant structures, excessive cyclomatic complexity and unnecessary wrappers. Engineers still need to review the domain model."
   },
   "zh": {
     "claim": "在 4 轮以上 Agent 工具调用场景下，后置确定性 AST 与变更预算关卡显著优于纯 AGENTS.md 提示词约束，平均减少 42% 冗余生成行数。",
@@ -147,34 +151,38 @@ verified_delta_zh: "冗余代码 -42%"
 
 ---
 
-## English Monograph
+## English
 
-- **Trigger Problem**: Coding agents (Claude Code, Cursor, Codex, OpenCode) consistently reintroduced defensive try/catch nesting and single-use wrapper functions in multi-file edits.
-- **Chosen Architecture**: Single source-of-truth rule spec compiled to tool configs + deterministic pre-plan and post-diff AST/line-budget checkpoints (rulemason).
-- **Measured Delta**: Average PR diff lines dropped 42% across 15 real refactor tasks (60 runs) with zero regressions in test pass rate.
-- **Verification Artifact**: `github.com/rulemason/rulemason`
+Putting 2,000 characters of coding conventions in AGENTS.md or .cursorrules seems easy. After several rounds of tool calls, terminal logs compete with those instructions for the model’s attention. Checking the plan and enforcing limits on code complexity and changed lines cut redundant changes by 42%.
 
-### 1. The Illusion of the 2,000-Token Rules File
+- **Problem**: After several turns of editing multiple files, agents such as Claude Code, Cursor and Codex went back to nesting try/catch blocks and writing wrappers they used just once.
+- **Decision**: Use rulemason to generate tool configurations from a single short set of rules. Check the plan before approval, then check the syntax tree and the size of the diff after each edit.
+- **Measured results**: Across 15 real refactoring tasks and 60 runs, the average number of changed lines fell by 42%. The unit test pass rate held steady.
+- **Implementation**: `github.com/rulemason/rulemason`
 
-Every developer using AI coding agents eventually writes an angry list of rules: *"Do not wrap single calls in helper functions. Do not catch exceptions you cannot handle. Touch only requested lines."* For the first turn, the model obeys.
+### 1. Why a 2,000-character rules file stops working
 
-By turn four—after three grep outputs, two test tracebacks, and 18,000 tokens of file context—**recency bias and RLHF training priors take over**. Models are heavily rewarded during post-training for appearing defensive and thorough, which manifests in code as speculative error branches, redundant type guards, and verbose docstrings restating variable names.
+Almost everyone who writes code with AI eventually keeps a growing list of instructions. *“Don’t write a helper for a single call. Don’t swallow exceptions you can’t handle. Leave unrelated comments alone.”* On the first turn, the model usually follows them.
 
-### 2. One Rule Source, Two Deterministic Checkpoints
+By turn four, three code searches and two stack traces have brought the context to 20,000 tokens. **Recency bias and habits learned from human feedback (RLHF) take over.** Training rewards the appearance of thoroughness. In the code, that shows up as pointless null checks, repeated type assertions and comments that echo variable names.
 
-That failure led directly to building **rulemason** around a simple division of labor: keep the prompt rules ultra-short (under 350 tokens), and shift enforcement to executable deterministic checks that run before plan approval and immediately after file edits.
+### 2. One set of rules and two automated checks
 
-> If an invariant can be checked by parsing an AST or diff hunk in 12 milliseconds, asking a frontier LLM to "please remember" it is architectural waste.
+That is why I open-sourced **rulemason**. I cut the instructions sent to the model to at most 350 tokens. Deterministic checks run before a plan is approved and again as soon as the code is written.
 
-Scrub the interactive specimen below to inspect an actual Python service handler before and after `rulemason`'s post-diff gate rejects redundant defensive scaffolding.
+> If parsing an AST or a diff hunk can catch a violation in 12 milliseconds, relying on a model to remember the rule is a design mistake.
 
-### Graveyard of Rejected Paths (EN)
-- **Rejected A: Monolithic 2,400-Token Shared System Prompt** (`+1.8k tok/turn · Drifts Turn 4+`): Burned context budget on every tool loop while compliance dropped below 45% once tool stdout exceeded 12k tokens.
-- **Rejected B: Secondary LLM-as-Judge Code Reviewer Hook** (`+2.4× Latency · Non-Deterministic`): Spawning a second model to critique style doubled wall-clock wait time and occasionally hallucinated contradictory refactor demands.
+Move the slider below to compare two versions of the same function. The first comes from the prompt alone. The second shows what remained after `rulemason` flagged the redundant code and the agent revised it.
+
+### Rejected approaches (EN)
+- **A. One shared 2,400-token system prompt** (`+1.8k tokens per turn · Drift after turn 4`): The prompt took up context on every tool call. Once terminal output exceeded 12k tokens, compliance still fell below 45%.
+- **B. A second model to review the code** (`2.4× the wait · Conflicting reviews`): A smaller model reviewing the code more than doubled the wait. It could also invent issues and ask for mutually contradictory changes.
 
 ---
 
 ## 中文技术手稿
+
+往 AGENTS.md 或 .cursorrules 里塞两千字代码规范看似省事，一旦进入多轮工具调用，终端日志就会稀释注意力权重。把约束前移/后置为确定性 AST 与行数预算关卡后，平均冗余变更下降了 42%。
 
 - **触发问题**：Claude Code、Cursor、Codex 等 Agent 在跨文件修改时，总会在多轮对话后重犯「防御性 try/catch 套娃」与「一次性包装函数」毛病。
 - **最终架构决策**：一处维护精简规则源，多工具同步生成配置 + 方案前后确定性 AST / Diff 预算检查关卡（rulemason）。
@@ -208,20 +216,20 @@ author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-003
 raw_markdown: https://elevenworld.dev/posts/adr-003.md
-verified_delta_en: "60/60 Blind-Test Wins"
+verified_delta_en: "60 outputs · 15/15 wins"
 verified_delta_zh: "60 次双盲全胜"
 ---
 
-# ADR-003: 60 Blind Runs Before One Button: Model Benchmarking & Two-Stage Chaining in Klarpix
+# ADR-003: One button, 60 double-blind tests — how Klarpix chose a two-stage restoration process
 # ADR-003 (中文): 一个按钮背后的 60 次双盲评测：Klarpix 视觉模型选型与两阶段串联实录
 
 ## Deterministic Fact Contract (EN / ZH)
 ```json
 {
   "en": {
-    "claim": "Pre-chaining dedicated scratch removal before GFPGAN face restoration eliminates crease-hallucinated facial features while preserving a single-action UX.",
-    "sample": "4 candidate restoration models × 15 stratified vintage photo samples (solo, group, creased) = 60 blind runs.",
-    "boundary": "Cloud pipeline handles heavy neural restoration; cropping, tone curves, and spot touch-ups run 100% locally on iPhone."
+    "claim": "In our tests, a dedicated scratch removal model running before GFPGAN eliminated false facial details caused by creases. The user could still restore a photo with one tap.",
+    "sample": "Four models processed 15 damaged photos across three categories, producing 60 randomly labeled outputs for double-blind evaluation.",
+    "boundary": "Compute-intensive restoration runs in the cloud and incurs a charge per request. Cropping, tonal adjustments and spot repairs run entirely offline on the phone."
   },
   "zh": {
     "claim": "在 GFPGAN 人脸修复前置串联专用去划痕模型，可消除物理折痕诱发的五官伪影，同时无需向用户暴露多步操作。",
@@ -233,34 +241,38 @@ verified_delta_zh: "60 次双盲全胜"
 
 ---
 
-## English Monograph
+## English
 
-- **Trigger Problem**: Public leaderboard winners produced waxy skin or ignored physical paper tears on real scanned family photographs.
-- **Chosen Architecture**: Blind human eval protocol → two-stage server chain (dedicated scratch inpainting first, GFPGAN face restoration second) + 100% on-device iOS manual retouching.
-- **Measured Delta**: GFPGAN won 15/15 blind sample comparisons across 4 candidates; pre-chaining scratch removal eliminated crease-induced facial artifacts.
-- **Verification Artifact**: `Klarpix for iOS (US App Store)`
+Models that top academic benchmarks can struggle with creases and mildew in family albums. I ran four models on 15 photos in three categories. GFPGAN won every blind comparison for natural-looking faces. Then a crease showed why I needed a second stage.
 
-### 1. Strip the Model Names Before You Judge
+- **Problem**: On real family photos, leading models smoothed skin until it looked like plastic or changed an older relative’s expression beyond recognition.
+- **Decision**: Compare 60 outputs with the model names hidden. On the server, remove scratches first, then restore faces with GFPGAN. Keep manual retouching on the iPhone.
+- **Measured results**: GFPGAN won all 15 face comparisons. Removing scratches first eliminated the facial artifacts caused by creases in the test photos. The user still sees one button.
+- **Implementation**: `Klarpix for iOS (US App Store)`
 
-When evaluating generative or restoration models, knowing which output came from the newer paper or pricier API subtly corrupts human judgment. Before writing a single line of Swift for **Klarpix**, I built a stratified test set of 15 real damaged photos—solo portraits, faded group shots, and folded studio prints—and ran four candidate models across all 15 (60 outputs total) with randomized filenames.
+### 1. Hide the model names before comparing results
 
-Picked completely blind, **GFPGAN won every single face restoration matchup**: natural pore texture, faithful eye geometry, and far less plastic over-smoothing than newer diffusion upscalers that quietly altered family likeness.
+Knowing which image came from a newer paper or a more expensive API can bias your judgment. Before writing the first line of client code for **Klarpix**, I chose 15 old photos across three categories — individual portraits, group photos and badly creased prints. Four candidate models produced 60 images. A script randomized the filenames for blind review.
 
-### 2. Why One Model Could Not Ship Alone
+**GFPGAN produced the most natural-looking face in every set.** It preserved skin texture and facial structure with a light touch. More aggressive diffusion upscalers sometimes changed the look in a relative’s eyes until it felt unfamiliar.
 
-Pre-launch stress testing exposed a fatal edge case: when a physical white crease crossed a cheek or eyebrow, GFPGAN interpreted the high-contrast scratch as an anatomical edge and baked a permanent scar into the restored face.
+### 2. Why two stages still need only one button
 
-> Exposing "Step 1: Remove Scratches" and "Step 2: Restore Faces" as two toggles shifts architectural complexity onto the user. Keep the pipeline two-stage; keep the UI one button.
+Stress tests before launch exposed a problem. When a white crease crossed the bridge of a nose or the corner of an eye, GFPGAN treated the high-contrast line as part of the face and made it permanent. I tested two ways to remove scratches before restoring the face.
 
-After benchmarking two dedicated de-scratching models upstream, locking the order to **De-scratch → GFPGAN** solved crease hallucination completely. Test your own eye on the blind evaluation matrix below.
+> Giving people separate switches for scratch removal and face restoration leaves them to work out the order. Run both steps in the right order behind a single button.
 
-### Graveyard of Rejected Paths (EN)
-- **Rejected A: End-to-End Diffusion Super-Resolution** (`Identity Drift on 40% Portraits`): Looked sharp at first glance, but hallucinated unfamiliar eyelids and teeth—unacceptable when restoring a grandparent's actual portrait.
-- **Rejected B: Exposing Multi-Step Model Toggles in UI** (`3× User Confusion / Wrong Order`): Running face restoration before scratch removal permanently amplifies defects; deterministic pipeline ordering belongs in code, not user checkboxes.
+Choose the more convincing result below, then see how the two approaches scored in the original blind comparisons.
+
+### Rejected approaches (EN)
+- **A. End-to-end diffusion upscaling** (`Facial structure changed in 40% of samples`): The images looked sharp at first glance, but the model invented eyelid folds and details in the teeth. A restored portrait needs to look like the person in the original.
+- **B. Let users choose the order of the two steps** (`Reversing the order makes flaws permanent`): If face restoration runs first, the crease becomes part of the skin texture and scratch removal can no longer separate it. The software must enforce the order.
 
 ---
 
 ## 中文技术手稿
+
+学术榜单上的高分模型，一遇上真实家庭相册里的折痕和霉点就会露怯。把 4 个候选模型在 15 张分层样本上跑完 60 次盲测后，GFPGAN 拿下了全部人脸盲选——直到一道折痕逼出了背后的两阶段串联管线。
 
 - **触发问题**：主流榜单SOTA模型在真实老照片上要么磨皮成塑料假脸，要么把老人神态改得不像本人。
 - **最终架构决策**：蒙住模型名跑 60 次双盲选型 → 服务端固化「先去划痕、后 GFPGAN 修人脸」两阶段串联 + iOS 端本地手动精修。
@@ -294,20 +306,20 @@ author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-002
 raw_markdown: https://elevenworld.dev/posts/adr-002.md
-verified_delta_en: "0% Symbolic Hallucination"
+verified_delta_en: "0% calculation errors"
 verified_delta_zh: "算术幻觉归零"
 ---
 
-# ADR-002: Let Code Compute, Let Models Speak: JSON Fact Contracts Between Symbolic Engines and LLMs
+# ADR-002: How liuyao-engine calculates the facts and AI explains them with a JSON contract
 # ADR-002 (中文): 让程序算数，让 AI 讲话：确定性规则引擎与大模型的 JSON 事实契约（liuyao-engine）
 
 ## Deterministic Fact Contract (EN / ZH)
 ```json
 {
   "en": {
-    "claim": "Isolating discrete domain rules inside a cross-validated deterministic engine and passing an immutable JSON Fact Contract reduces symbolic hallucination in LLM apps to 0%.",
-    "sample": "64×64 hexagram transition space cross-validated with deterministic unit tests in liuyao-engine.",
-    "boundary": "Applicable whenever domain state follows closed-form rules (accounting, AST lints, calendar/symbolic math, pricing)."
+    "claim": "Using a deterministic engine for discrete rules and giving the model a read-only JSON fact contract reduced rule calculation errors to 0% without lengthy reasoning prompts.",
+    "sample": "Unit tests cross-checked every combination of 64 initial and 64 resulting hexagrams in liuyao-engine.",
+    "boundary": "The approach applies to well-defined rules, including accounting entries, static code checks, calendar calculations and tiered billing."
   },
   "zh": {
     "claim": "将封闭域离散规则剥离为确定性引擎并以只读 JSON 事实契约喂给大模型，可将规则推导类幻觉降至 0%，无需消耗冗长的思维链 Token。",
@@ -319,29 +331,31 @@ verified_delta_zh: "算术幻觉归零"
 
 ---
 
-## English Monograph
+## English
 
-- **Trigger Problem**: Frontier LLMs frequently miscalculated hexagram stem-branch assignments (Najia), Six Relatives, and seasonal strength while sounding authoritative.
-- **Chosen Architecture**: Open-source deterministic Python engine (liuyao-engine) outputs a versioned JSON Fact Contract; LLM is constrained solely to plain-language synthesis.
-- **Measured Delta**: Symbolic computation accuracy locked at 100% (cross-validated against classical canons) in 1.4 ms; zero arithmetic drift.
-- **Verification Artifact**: `github.com/yaomancy/liuyao-engine`
+Language models write fluent sentences but struggle to apply discrete rules reliably. In Yaomancy, I separated the open-source calculation engine, liuyao-engine, from the model that explains its read-only output. That eliminated arithmetic and rule errors in the chart. I use the same approach to manage quality across my AI products.
 
-### 1. The Fluency Trap in Rule-Heavy Domains
+- **Problem**: When asked to derive Najia, the Six Relatives, the Shi and Ying lines and their strength, leading models sounded certain but assigned the wrong Earthly Branch to a line in nearly 40% of samples.
+- **Decision**: Put all calculations in the open-source liuyao-engine so they can be cross-checked. Pass the model a read-only JSON fact contract to explain in plain language.
+- **Measured results**: The engine passed 100% of unit tests across all 64 × 64 hexagram transitions and took 1.4 ms per calculation. This removed the risk of a fluent explanation built on a miscalculated chart.
+- **Implementation**: `github.com/yaomancy/liuyao-engine`
 
-The most dangerous AI product bug is not gibberish—it is **authoritative prose built on a wrong intermediate calculation**. Traditional I Ching hexagram casting (Liu Yao) looks cultural on the surface, but underneath it is pure discrete state transitions: binary line mutations, Najia stem-branch mapping, Six Relatives derivation relative to palace element, and calendar interactions.
+### 1. The danger of a convincing explanation built on a calculation error
 
-When asked end-to-end, frontier models write beautiful prose while quietly botching the fourth line's Earthly Branch nearly four times out of ten.
+One of the hardest errors to spot in an AI product is **a wrong intermediate result followed by a perfectly coherent explanation**. The traditional six-line I Ching method, Liu Yao, uses a discrete set of rules. Changing lines flip between two states. Najia assigns stems and branches. The element of the hexagram’s palace determines the Six Relatives, and the day and month determine the strength of each line.
 
-### 2. The Immutable JSON Fact Contract
+When a language model handles every step, it misidentifies a line’s relationship or a hidden line in 30–40% of requests. A single check against charting software can cost you the user’s trust.
 
-In **Yaomancy**, the language model is never allowed to compute a single branch or relative. Instead, I extracted and open-sourced `liuyao-engine` under Apache-2.0 to compute every structural fact in 1.4 milliseconds and emit a strict JSON schema.
+### 2. A read-only JSON fact contract
+
+In **Yaomancy**, the model does no calculations. I put the rules for Najia, the Six Relatives, the Six Spirits, the Shi and Ying lines and the hidden lines into `liuyao-engine`, an open-source Python library under Apache-2.0. It returns a structured contract in 1.4 milliseconds.
 
 ```
 {
 "contract_version": "1.2.0",
 "immutable_facts": {
-"primary_hexagram": "Water-Fire JiJi (63)",
-"palace_element": "Water",
+"primary_hexagram": "Water over Fire, Jiji (63)",
+"palace_element": "Kan Palace, Water",
 "shi_line": 3,
 "ying_line": 6,
 "moving_lines": [2]
@@ -350,15 +364,17 @@ In **Yaomancy**, the language model is never allowed to compute a single branch 
 }
 ```
 
-A lightweight post-check verifies that the generated prose references no entity or state absent from `immutable_facts`. This exact pattern—**deterministic core, generative skin**—has become my universal blueprint against AI hallucination.
+The prompt and the final check enforce one rule. **Explain only the facts in the JSON in measured, everyday language. Never recalculate, add or remove relationships between stems and branches.** If rules can calculate it, never let a model guess. I draw the same line in financial software, coding agent checks and traditional chart calculations.
 
-### Graveyard of Rejected Paths (EN)
-- **Rejected A: Few-Shot Chain-of-Thought Arithmetic Prompting** (`14% Residual Error + 3× Tokens`): Even with long step-by-step lookup tables in context, multi-line state mutations still tripped token prediction while tripling inference cost.
-- **Rejected B: Fine-Tuning a 7B Model on Casting Records** (`Opaque Failures / Zero Guarantee`): Training weights to approximate a 400-line deterministic Python function trades 100% formal correctness for expensive statistical guesswork.
+### Rejected approaches (EN)
+- **A. Lookup tables, worked examples and long reasoning prompts** (`14% error rate · 3× as many tokens`): Even with the entire Najia table in context, the model sometimes lost track of the state when several lines changed at once. The wait for the first token was also long.
+- **B. Fine-tune a 7B model on hexagram charts** (`Hard to verify and costly to train`): Just 400 lines of deterministic code can implement the mapping exactly. Spending GPU time training a neural network to approximate it makes little engineering sense.
 
 ---
 
 ## 中文技术手稿
+
+语言模型擅长生成通顺的句子，不擅长执行离散规则状态机。把 Yaomancy 切分为开源确定性排盘引擎（liuyao-engine）与只读生成表达层后，算术与规则幻觉彻底归零——这也是我控制一切 AI 产品质量的通用范式。
 
 - **触发问题**：直接让前沿大模型推导六爻纳甲、六亲、世应与旺衰时，模型语气极其笃定，却在近四成采样里算错爻位地支。
 - **最终架构决策**：将全部推导规则写成可交叉验证的开源引擎（liuyao-engine），输出只读 JSON 事实契约；限制大模型仅在既定事实上做白话表达。
@@ -404,20 +420,20 @@ author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-001
 raw_markdown: https://elevenworld.dev/posts/adr-001.md
-verified_delta_en: "1 : 4 Cost-Tier Anchor"
+verified_delta_en: "1:4 credit tiers"
 verified_delta_zh: "1:4 成本量级锚点"
 ---
 
-# ADR-001: Order-of-Magnitude Cost Tiers: How Per-Inference GPU Cost Dictates Product Design
+# ADR-001: Pricing AI by the cost of each run — why Klarpix uses credits instead of subscriptions
 # ADR-001 (中文): 按成本量级分档：AI 按次推理成本如何进入产品设计（以及为什么不做订阅制）
 
 ## Deterministic Fact Contract (EN / ZH)
 ```json
 {
   "en": {
-    "claim": "For bursty per-inference AI consumer utilities, order-of-magnitude credit packs (1:3 to 1:5 tier ratios) eliminate heavy-user margin inversion inherent to flat monthly subscriptions.",
-    "sample": "Unit economics stress modeling across P50 (12 photos) vs P99 (450+ album batch) user cohorts.",
-    "boundary": "Best suited for episodic high-compute tasks (restoration, batch media); daily workflow tools may still justify capped seats."
+    "claim": "For compute-intensive AI tools used in occasional bursts, credit tiers priced at a ratio of 1:3 to 1:5 based on marginal cost prevented losses on heavy users at the 99th percentile in our stress test.",
+    "sample": "The model compared a median user (P50, 12 old photos) with a heavy user (P99, 450+ photos restored in a single week).",
+    "boundary": "This applies to occasional, compute-intensive tasks such as photo restoration and audio or video generation. Daily productivity tools may still suit per-seat pricing with hard usage limits."
   },
   "zh": {
     "claim": "针对低频脉冲式高算力 AI 工具，按边际成本数量级分档（1:3–1:5 积分锚点）替代固定包月订阅，可彻底消除 P99 重度用户带来的毛利倒挂。",
@@ -429,34 +445,38 @@ verified_delta_zh: "1:4 成本量级锚点"
 
 ---
 
-## English Monograph
+## English
 
-- **Trigger Problem**: Flat monthly SaaS subscriptions expose indie AI products to catastrophic negative margin from heavy batch users (plus bursty usage churn).
-- **Chosen Architecture**: 1-credit baseline anchor; split into a higher credit tier ONLY when marginal GPU cost jumps by an order of magnitude (kept at 1:3 to 1:5 ratio). No subscriptions.
-- **Measured Delta**: Guaranteed positive gross margin on every single tap, zero unused-subscription refund friction, and hard upstream spend circuit breakers.
-- **Verification Artifact**: `Klarpix Billing & Quota Engine`
+Serving one more user costs traditional software very little. Every tap in an AI product uses computing power. For Klarpix, I set standard restoration at one credit. A separate tier is justified only when inference costs rise nearly tenfold, and the credit ratio stays between 1:3 and 1:5. That rule led me to drop subscriptions.
 
-### 1. Decide How You Charge Before Designing Features
+- **Problem**: Someone restoring three family albums in a weekend can wipe out the margin on a flat monthly plan. Occasional users who forget to cancel may feel let down and ask for a refund.
+- **Decision**: Sell credits that never expire. Charge one credit for standard restoration and add a higher tier only when marginal inference costs rise nearly tenfold. Keep the credit ratio between 1:3 and 1:5 and enforce a spending limit.
+- **Measured results**: Each inference call kept a positive gross margin. There were no complaints about forgotten cancellations. A hard daily spending cap stops calls automatically to prevent abuse.
+- **Implementation**: `Klarpix billing and spending controls`
 
-Traditional software features cost almost nothing once written, which trained an entire generation of developers to default to `$9.99/month unlimited`. In AI products where every click dispatches two GPU passes, **a top-2% batch user scanning three family photo albums in a weekend easily burns 8× their monthly subscription fee**.
+### 1. Decide how to charge and limit losses before designing features
 
-Conversely, an honest user who restores eight wedding photos for their parents and forgets to cancel feels cheated by recurring billing next month.
+Once the code is written, serving another user in a traditional SaaS product costs very little. Many developers carry a `$9.99/month unlimited` plan straight over to AI products. But when each tap runs two GPU models, **a user in the top 2% can restore hundreds of family photos in a weekend and run up compute costs of eight times the monthly fee or more**.
 
-### 2. One Rule Killed Both Complex Menus and Subscriptions
+Most people might restore a dozen or so old photos for their parents over the Lunar New Year and then put the app aside. An unexpected charge the next month erodes their trust.
 
-To keep pricing legible without losing money on heavy compute modes, I set a single deterministic pricing rule:
+### 2. How one rule did away with fractional credits and subscriptions
 
-> Anchor standard restoration at 1 credit. Do not invent micro-tiers (1.2 or 1.5 credits). Split a new tier—kept within a 1:3 to 1:5 ratio—only when upstream marginal compute cost jumps by nearly an order of magnitude.
+I wanted people to understand the bill at a glance while keeping expensive models from swallowing the margin. I settled on one rule.
 
-Following that rule alongside Episodic usage patterns naturally eliminated subscriptions altogether in favor of non-expiring credit packs, backed by an automated daily upstream API spend circuit breaker. Adjust the GPU cost slider below to simulate P99 margin safety.
+> Standard restoration costs 1 credit. Avoid fractions like 1.2 or 1.8 credits that make people do mental arithmetic. Add a tier only when marginal inference costs rise nearly tenfold. Keep the credit ratio strictly between 1:3 and 1:5.
 
-### Graveyard of Rejected Paths (EN)
-- **Rejected A: $9.99/mo 'Unlimited' Subscription with Hidden Throttling** (`-$18.40 Margin on P99 Cohort`): Either bleeds money on power users or forces deceptive 'fair-use' slowdowns right when a paying customer is mid-album.
-- **Rejected B: Exact Pass-Through Token/GPU Second Metering** (`High Cognitive Friction`): Consumers want predictable per-photo certainty ('1 photo = 1 credit'), not fluctuating cloud compute anxiety.
+That led to credit packs people could buy as needed and keep indefinitely. The backend stops requests and sends an alert when spending reaches the daily limit. Move the GPU cost slider below to compare gross profit under both plans for a burst of usage at the 99th percentile.
+
+### Rejected approaches (EN)
+- **A. A $9.99 unlimited monthly plan with hidden throttling** (`$18.40 monthly loss per P99 user`): The service either loses money on heavy users or quietly slows down and reduces quality halfway through a paying customer’s album.
+- **B. Charge for actual GPU seconds or tokens** (`Hard to predict the price`): People want to know that restoring one photo costs one credit. Passing fluctuations in cloud computing time on to them makes them less likely to buy.
 
 ---
 
 ## 中文技术手稿
+
+传统软件边际成本趋近于零，而 AI 产品每点一下都在烧真实算力。在 Klarpix 里我只定了一条定价铁律：标准修复 1 积分做锚，边际成本高出一个量级才分新档（档间控制在 1:3 到 1:5）——顺着这条规则，订阅制也直接砍掉了。
 
 - **触发问题**：固定包月订阅遇到周末集中扫完三大本家庭相册的重度用户会直接亏穿毛利，而低频用户次月忘记退订又极易引发反感与退款。
 - **最终架构决策**：以 1 积分为基准锚点，仅当上游推理边际成本跃升近一个数量级时才拆出高阶档（1:3 至 1:5 比例）；取消包月订阅，采用永不过期积分包 + 账单熔断。

@@ -1,43 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>ElevenWorld — Technical Monographs &amp; Decision Ledgers</title>
-    <link>https://elevenworld.dev/</link>
-    <description>Deterministic AI architectures, open-source agent toolchains, LLM evaluations, and GEO discovery experiments by elevenworld.</description>
+    <title>ElevenWorld — Engineering decisions</title>
+    <link>https://elevenworld.dev/?lang=en</link>
+    <language>en</language>
+    <description>Engineering decisions, open-source AI tools, model evaluations and GEO experiments by ElevenWorld.</description>
     <item>
-      <title>ADR-005: Designing Technical Writing for Dual Discovery: 90 Days of GEO Citation Experiments</title>
-      <link>https://elevenworld.dev/#/essay/adr-005</link>
+      <title>ADR-005: Writing for search engines and AI answers — 90 days of GEO experiments</title>
+      <link>https://elevenworld.dev/?lang=en#/essay/adr-005</link>
       <guid>https://elevenworld.dev/posts/adr-005.md</guid>
       <pubDate>2026-12-18</pubDate>
-      <description>Traditional SEO optimizes for link ranking; Generative Engine Optimization (GEO) optimizes for retrieval chunking and claim verification. Here is the exact HTML + Markdown architecture that tripled accurate citations in Perplexity and ChatGPT Search.</description>
+      <description>Traditional SEO focuses on where a link ranks. Generative engine optimization (GEO) focuses on whether a search retrieves the right passage and can verify its claims. With semantic HTML and matching Markdown pages, Perplexity and ChatGPT Search cited our original findings accurately 3.1 times as often.</description>
     </item>
     <item>
-      <title>ADR-004: Why Style Prompts Drift After Turn 4: Enforcing Human-Grade Code with AST Gates (rulemason)</title>
-      <link>https://elevenworld.dev/#/essay/adr-004</link>
+      <title>ADR-004: Why coding rules drift after turn four and how rulemason checks them</title>
+      <link>https://elevenworld.dev/?lang=en#/essay/adr-004</link>
       <guid>https://elevenworld.dev/posts/adr-004.md</guid>
       <pubDate>2026-11-26</pubDate>
-      <description>Stuffing 2,000 tokens of coding conventions into AGENTS.md or .cursorrules feels productive until multi-turn tool output pushes instructions into attention decay. Moving enforcement to deterministic pre/post checkpoints cut diff bloat by 42%.</description>
+      <description>Putting 2,000 characters of coding conventions in AGENTS.md or .cursorrules seems easy. After several rounds of tool calls, terminal logs compete with those instructions for the model’s attention. Checking the plan and enforcing limits on code complexity and changed lines cut redundant changes by 42%.</description>
     </item>
     <item>
-      <title>ADR-003: 60 Blind Runs Before One Button: Model Benchmarking &amp; Two-Stage Chaining in Klarpix</title>
-      <link>https://elevenworld.dev/#/essay/adr-003</link>
+      <title>ADR-003: One button, 60 double-blind tests — how Klarpix chose a two-stage restoration process</title>
+      <link>https://elevenworld.dev/?lang=en#/essay/adr-003</link>
       <guid>https://elevenworld.dev/posts/adr-003.md</guid>
       <pubDate>2026-10-14</pubDate>
-      <description>Benchmarks on clean academic datasets lie about real family albums. By stripping model labels across 15 damaged photo archetypes (60 runs), GFPGAN won every face blind pick—until physical creases forced a two-stage pipeline behind a single tap.</description>
+      <description>Models that top academic benchmarks can struggle with creases and mildew in family albums. I ran four models on 15 photos in three categories. GFPGAN won every blind comparison for natural-looking faces. Then a crease showed why I needed a second stage.</description>
     </item>
     <item>
-      <title>ADR-002: Let Code Compute, Let Models Speak: JSON Fact Contracts Between Symbolic Engines and LLMs</title>
-      <link>https://elevenworld.dev/#/essay/adr-002</link>
+      <title>ADR-002: How liuyao-engine calculates the facts and AI explains them with a JSON contract</title>
+      <link>https://elevenworld.dev/?lang=en#/essay/adr-002</link>
       <guid>https://elevenworld.dev/posts/adr-002.md</guid>
       <pubDate>2026-09-28</pubDate>
-      <description>Language models predict plausible tokens; they do not execute deterministic discrete math. Separating Yaomancy into an Apache-2.0 rule engine (liuyao-engine) and a strictly read-only LLM expression layer eliminated symbolic hallucinations across every domain I build.</description>
+      <description>Language models write fluent sentences but struggle to apply discrete rules reliably. In Yaomancy, I separated the open-source calculation engine, liuyao-engine, from the model that explains its read-only output. That eliminated arithmetic and rule errors in the chart. I use the same approach to manage quality across my AI products.</description>
     </item>
     <item>
-      <title>ADR-001: Order-of-Magnitude Cost Tiers: How Per-Inference GPU Cost Dictates Product Design</title>
-      <link>https://elevenworld.dev/#/essay/adr-001</link>
+      <title>ADR-001: Pricing AI by the cost of each run — why Klarpix uses credits instead of subscriptions</title>
+      <link>https://elevenworld.dev/?lang=en#/essay/adr-001</link>
       <guid>https://elevenworld.dev/posts/adr-001.md</guid>
       <pubDate>2026-09-19</pubDate>
-      <description>Classic SaaS has near-zero marginal cost; AI apps bleed GPU dollars per tap. Anchoring Klarpix around a single 1-credit baseline—splitting tiers only when marginal cost jumps an order of magnitude, and killing monthly subscriptions—kept unit economics positive from day one.</description>
+      <description>Serving one more user costs traditional software very little. Every tap in an AI product uses computing power. For Klarpix, I set standard restoration at one credit. A separate tier is justified only when inference costs rise nearly tenfold, and the credit ratio stays between 1:3 and 1:5. That rule led me to drop subscriptions.</description>
     </item>
   </channel>
 </rss>

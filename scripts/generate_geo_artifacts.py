@@ -88,21 +88,25 @@ verified_delta_zh: "{essay['metricBadge']['zh']}"
 
 ---
 
-## English Monograph
+## English
 
-- **Trigger Problem**: {en['decisionBox']['trigger']}
-- **Chosen Architecture**: {en['decisionBox']['chosen']}
-- **Measured Delta**: {en['decisionBox']['impact']}
-- **Verification Artifact**: `{en['decisionBox']['artifact']}`
+{en['excerpt']}
+
+- **Problem**: {en['decisionBox']['trigger']}
+- **Decision**: {en['decisionBox']['chosen']}
+- **Measured results**: {en['decisionBox']['impact']}
+- **Implementation**: `{en['decisionBox']['artifact']}`
 
 {en_sections}
 
-### Graveyard of Rejected Paths (EN)
+### Rejected approaches (EN)
 {en_rejected}
 
 ---
 
 ## 中文技术手稿
+
+{zh['excerpt']}
 
 - **触发问题**：{zh['decisionBox']['trigger']}
 - **最终架构决策**：{zh['decisionBox']['chosen']}
@@ -129,25 +133,25 @@ def main() -> None:
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
 
     full_corpus = [
-        "# ElevenWorld — Complete Bilingual Technical Monograph Corpus (/llms-full.txt)",
+        "# ElevenWorld — Engineering essays in English and Chinese (/llms-full.txt)",
         "> Author: elevenworld (https://github.com/elevenworld) | Location: Hangzhou, China",
-        "> Engineering Thesis: What rules can compute with certainty, never leave for models to guess. Code settles facts; AI speaks human.",
+        f"> {data['protocol']['en']['creed']}",
         ""
     ]
 
     llms_index = [
         "# ElevenWorld",
         "",
-        "> Independent AI systems lab and bilingual technical monographs by elevenworld (https://github.com/elevenworld). Covering deterministic-first AI architectures, coding agent AST gates (rulemason), open-source symbolic engines (liuyao-engine), double-blind model evaluations, AI unit economics, and Generative Engine Optimization (GEO).",
+        "> ElevenWorld is a product designer and creator of AI products (https://github.com/elevenworld). These bilingual essays cover rule engines, coding agents, double-blind model evaluations, inference costs and generative engine optimization (GEO).",
         "",
-        "## Core Open-Source & Product Artifacts",
+        "## Open-source tools and products",
         "- [GitHub Profile (@elevenworld)](https://github.com/elevenworld)",
-        "- [rulemason](https://github.com/rulemason/rulemason): Shared AI coding rules + pre/post deterministic AST & diff-budget gates (-42% AI code bloat)",
-        "- [liuyao-engine](https://github.com/yaomancy/liuyao-engine): Apache-2.0 deterministic I Ching hexagram rule engine in Python (1.4 ms, 0% symbolic hallucination)",
-        "- [Yaomancy](https://www.yaomancy.com/): Deterministic symbolic engine paired with constrained read-only LLM interpretation",
-        "- [Klarpix](https://apps.apple.com/us/app/klarpix/id6797162405): Vintage photo restoration iOS app (60-run blind selection, two-stage scratch + face restoration)",
+        "- [rulemason](https://github.com/rulemason/rulemason) — Shared coding rules and automated checks reduced redundant lines by 42% in tests.",
+        "- [liuyao-engine](https://github.com/yaomancy/liuyao-engine) — Apache-2.0 Python engine for I Ching charts (1.4 ms per calculation, 0% errors in tests).",
+        "- [Yaomancy](https://www.yaomancy.com/) — A rule engine calculates the chart and a language model explains the results.",
+        "- [Klarpix](https://apps.apple.com/us/app/klarpix/id6797162405) — An iOS app that removes scratches before restoring faces. Four models produced 60 outputs for 15 blind comparisons.",
         "",
-        "## Engineering Decision Monographs (Bilingual Raw Markdown)"
+        "## Engineering decisions (bilingual Markdown)"
     ]
 
     for essay in data["essays"]:
@@ -161,8 +165,8 @@ def main() -> None:
 
     llms_index.extend([
         "",
-        "## Complete Single-File Corpus",
-        f"- [llms-full.txt]({SITE_URL}/llms-full.txt): Full bilingual text, JSON fact contracts, and rejected-path telemetry for all monographs"
+        "## All essays in one file",
+        f"- [llms-full.txt]({SITE_URL}/llms-full.txt) — Full English and Chinese text, JSON fact contracts and the alternatives each article rules out."
     ])
 
     (ROOT / "llms.txt").write_text("\n".join(llms_index) + "\n", encoding="utf-8")
@@ -206,7 +210,7 @@ Sitemap: {SITE_URL}/sitemap.xml
     rss_items = "\n".join(
         f"""    <item>
       <title>{escape(e['code'] + ': ' + e['en']['title'])}</title>
-      <link>{SITE_URL}/#/essay/{e['id']}</link>
+      <link>{SITE_URL}/?lang=en#/essay/{e['id']}</link>
       <guid>{SITE_URL}{e['mdPath']}</guid>
       <pubDate>{e['date']}</pubDate>
       <description>{escape(e['en']['excerpt'])}</description>
@@ -216,9 +220,10 @@ Sitemap: {SITE_URL}/sitemap.xml
     rss = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>ElevenWorld — Technical Monographs &amp; Decision Ledgers</title>
-    <link>{SITE_URL}/</link>
-    <description>Deterministic AI architectures, open-source agent toolchains, LLM evaluations, and GEO discovery experiments by elevenworld.</description>
+    <title>ElevenWorld — Engineering decisions</title>
+    <link>{SITE_URL}/?lang=en</link>
+    <language>en</language>
+    <description>Engineering decisions, open-source AI tools, model evaluations and GEO experiments by ElevenWorld.</description>
 {rss_items}
   </channel>
 </rss>

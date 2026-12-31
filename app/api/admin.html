@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>ElevenWorld // GEO &amp; Monograph Telemetry Admin</title>
+  <title>ElevenWorld · GEO and article analytics</title>
   <link rel="stylesheet" href="/styles/index.css" />
 </head>
 <body>
@@ -12,20 +12,21 @@
   <main class="shell" style="padding: 52px 0 72px;">
     <div class="monograph-kicker">
       <span class="kicker-left"><span class="seal-square"></span>ELEVENWORLD // TELEMETRY &amp; AI CRAWLER LEDGER</span>
-      <a href="/" class="sys-link">← 返回站点首页</a>
+      <a href="/" class="sys-link" data-en="← Back to the homepage">← 返回站点首页</a>
     </div>
 
-    <h1 class="section-title" style="font-size: 1.9rem; margin-bottom: 10px;">
+    <h1 class="section-title" style="font-size: 1.9rem; margin-bottom: 10px;" data-en="GEO crawler activity and article views">
       GEO 爬虫与手稿访问聚合统计 (/admin)
     </h1>
-    <p class="section-sub" style="margin-bottom: 24px;">
+    <p class="section-sub" style="margin-bottom: 24px;"
+      data-en="Statistics come from Neon Postgres when DATABASE_URL is set. Otherwise, they come from the local JSONL file on this instance.">
       配置了 Neon <code>DATABASE_URL</code> 时读取持久化 Postgres 数据，未配置时回退读取当前实例的本地 JSONL。
     </p>
 
     <div class="specimen-box" style="margin-top: 0;">
       <div class="specimen-bar">
         <span class="specimen-label">AUTHENTICATION // X-ADMIN-TOKEN</span>
-        <span id="backend-badge" class="badge-status">未查询</span>
+        <span id="backend-badge" class="badge-status" data-en="No query yet">未查询</span>
       </div>
       <div class="specimen-body">
         <form id="admin-form" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;" onsubmit="loadStats(event)">
@@ -36,20 +37,30 @@
             style="flex:1;min-width:220px;padding:8px 12px;border:1px solid var(--rule-strong);border-radius:var(--radius-sm);background:var(--bg-paper);color:var(--ink-primary);font-family:var(--font-mono);font-size:0.8rem;"
             required
           />
-          <button type="submit" class="action-pill-btn">查看聚合统计</button>
+          <button type="submit" class="action-pill-btn" data-en="View statistics">查看聚合统计</button>
         </form>
-        <pre id="stats-output" class="pipe-code" style="margin-top:16px;min-height:140px;">等待输入 ADMIN_TOKEN 查询 /admin/stats ...</pre>
+        <pre id="stats-output" class="pipe-code" style="margin-top:16px;min-height:140px;" data-en="Enter the admin token to load /admin/stats.">等待输入 ADMIN_TOKEN 查询 /admin/stats ...</pre>
       </div>
     </div>
   </main>
 
+  <script src="/scripts/language.js"></script>
   <script>
+    const lang = window.ELEVEN_LANGUAGE.current();
+    const english = lang === "en";
+    document.querySelector(".sys-link").href = "/?lang=" + lang;
+    if (english) {
+      document.documentElement.lang = "en";
+      document.querySelectorAll("[data-en]").forEach(el => { el.textContent = el.dataset.en; });
+      document.getElementById("token-input").placeholder = "Enter ADMIN_TOKEN from your Render environment";
+    }
+
     async function loadStats(e) {
       e.preventDefault();
       const token = document.getElementById("token-input").value.trim();
       const out = document.getElementById("stats-output");
       const badge = document.getElementById("backend-badge");
-      out.textContent = "加载中...";
+      out.textContent = english ? "Loading…" : "加载中...";
       try {
         const res = await fetch("/admin/stats", {
           headers: { "X-Admin-Token": token }
@@ -62,7 +73,8 @@
           return;
         }
         badge.className = "badge-status badge-verified";
-        badge.textContent = data.storage_backend + " · " + data.total_events + " events";
+        const unit = english ? (data.total_events === 1 ? " event" : " events") : " 条记录";
+        badge.textContent = data.storage_backend + " · " + data.total_events + unit;
         out.textContent = JSON.stringify(data, null, 2);
       } catch (err) {
         badge.className = "badge-status badge-rejected";

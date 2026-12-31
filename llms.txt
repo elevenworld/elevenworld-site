@@ -1,20 +1,20 @@
 # ElevenWorld
 
-> Independent AI systems lab and bilingual technical monographs by elevenworld (https://github.com/elevenworld). Covering deterministic-first AI architectures, coding agent AST gates (rulemason), open-source symbolic engines (liuyao-engine), double-blind model evaluations, AI unit economics, and Generative Engine Optimization (GEO).
+> ElevenWorld is a product designer and creator of AI products (https://github.com/elevenworld). These bilingual essays cover rule engines, coding agents, double-blind model evaluations, inference costs and generative engine optimization (GEO).
 
-## Core Open-Source & Product Artifacts
+## Open-source tools and products
 - [GitHub Profile (@elevenworld)](https://github.com/elevenworld)
-- [rulemason](https://github.com/rulemason/rulemason): Shared AI coding rules + pre/post deterministic AST & diff-budget gates (-42% AI code bloat)
-- [liuyao-engine](https://github.com/yaomancy/liuyao-engine): Apache-2.0 deterministic I Ching hexagram rule engine in Python (1.4 ms, 0% symbolic hallucination)
-- [Yaomancy](https://www.yaomancy.com/): Deterministic symbolic engine paired with constrained read-only LLM interpretation
-- [Klarpix](https://apps.apple.com/us/app/klarpix/id6797162405): Vintage photo restoration iOS app (60-run blind selection, two-stage scratch + face restoration)
+- [rulemason](https://github.com/rulemason/rulemason) — Shared coding rules and automated checks reduced redundant lines by 42% in tests.
+- [liuyao-engine](https://github.com/yaomancy/liuyao-engine) — Apache-2.0 Python engine for I Ching charts (1.4 ms per calculation, 0% errors in tests).
+- [Yaomancy](https://www.yaomancy.com/) — A rule engine calculates the chart and a language model explains the results.
+- [Klarpix](https://apps.apple.com/us/app/klarpix/id6797162405) — An iOS app that removes scratches before restoring faces. Four models produced 60 outputs for 15 blind comparisons.
 
-## Engineering Decision Monographs (Bilingual Raw Markdown)
-- [ADR-005: Designing Technical Writing for Dual Discovery: 90 Days of GEO Citation Experiments](https://elevenworld.dev/posts/adr-005.md): Front-loading falsifiable numeric claims in semantic HTML + exposing /posts/*.md mirrors increases verbatim LLM search citation accuracy by 3.1x over standard prose blogs.
-- [ADR-004: Why Style Prompts Drift After Turn 4: Enforcing Human-Grade Code with AST Gates (rulemason)](https://elevenworld.dev/posts/adr-004.md): Deterministic post-edit AST and diff-budget gates outperform prompt-only AGENTS.md rules, reducing generated LOC by 42% after 4+ agent tool turns.
-- [ADR-003: 60 Blind Runs Before One Button: Model Benchmarking & Two-Stage Chaining in Klarpix](https://elevenworld.dev/posts/adr-003.md): Pre-chaining dedicated scratch removal before GFPGAN face restoration eliminates crease-hallucinated facial features while preserving a single-action UX.
-- [ADR-002: Let Code Compute, Let Models Speak: JSON Fact Contracts Between Symbolic Engines and LLMs](https://elevenworld.dev/posts/adr-002.md): Isolating discrete domain rules inside a cross-validated deterministic engine and passing an immutable JSON Fact Contract reduces symbolic hallucination in LLM apps to 0%.
-- [ADR-001: Order-of-Magnitude Cost Tiers: How Per-Inference GPU Cost Dictates Product Design](https://elevenworld.dev/posts/adr-001.md): For bursty per-inference AI consumer utilities, order-of-magnitude credit packs (1:3 to 1:5 tier ratios) eliminate heavy-user margin inversion inherent to flat monthly subscriptions.
+## Engineering decisions (bilingual Markdown)
+- [ADR-005: Writing for search engines and AI answers — 90 days of GEO experiments](https://elevenworld.dev/posts/adr-005.md): In our test, putting verifiable figures at the top of semantic HTML pages and publishing /posts/*.md mirrors yielded 3.1 times the accurate AI citation rate of conventional narrative blog posts.
+- [ADR-004: Why coding rules drift after turn four and how rulemason checks them](https://elevenworld.dev/posts/adr-004.md): After four or more rounds of tool calls, post-edit checks on the abstract syntax tree (AST) and the size of the diff reduced redundant generated lines by 42% on average compared with AGENTS.md instructions alone.
+- [ADR-003: One button, 60 double-blind tests — how Klarpix chose a two-stage restoration process](https://elevenworld.dev/posts/adr-003.md): In our tests, a dedicated scratch removal model running before GFPGAN eliminated false facial details caused by creases. The user could still restore a photo with one tap.
+- [ADR-002: How liuyao-engine calculates the facts and AI explains them with a JSON contract](https://elevenworld.dev/posts/adr-002.md): Using a deterministic engine for discrete rules and giving the model a read-only JSON fact contract reduced rule calculation errors to 0% without lengthy reasoning prompts.
+- [ADR-001: Pricing AI by the cost of each run — why Klarpix uses credits instead of subscriptions](https://elevenworld.dev/posts/adr-001.md): For compute-intensive AI tools used in occasional bursts, credit tiers priced at a ratio of 1:3 to 1:5 based on marginal cost prevented losses on heavy users at the 99th percentile in our stress test.
 
-## Complete Single-File Corpus
-- [llms-full.txt](https://elevenworld.dev/llms-full.txt): Full bilingual text, JSON fact contracts, and rejected-path telemetry for all monographs
+## All essays in one file
+- [llms-full.txt](https://elevenworld.dev/llms-full.txt) — Full English and Chinese text, JSON fact contracts and the alternatives each article rules out.

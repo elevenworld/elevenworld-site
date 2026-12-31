@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ElevenWorld — Deterministic Systems, AI Agents &amp; GEO Research</title>
-  <meta name="description" content="Technical monographs and decision ledgers by elevenworld: open-source AI, coding agent gates, LLM evaluation/training, and SEO/GEO discovery." />
+  <meta name="description" content="ElevenWorld’s engineering decisions and experiments in open-source AI, coding agents, model evaluation and fine-tuning, SEO and GEO." />
   <meta name="author" content="elevenworld" />
 
   <!-- Bilingual & Machine Discovery Endpoints (SEO + GEO) -->
@@ -13,14 +13,14 @@
   <link rel="alternate" hreflang="zh-CN" href="https://elevenworld.dev/?lang=zh" />
   <link rel="alternate" hreflang="x-default" href="https://elevenworld.dev/" />
   <link rel="alternate" type="text/markdown" href="/llms.txt" title="ElevenWorld LLM Index" />
-  <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="ElevenWorld Full Monograph Corpus" />
-  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="ElevenWorld ADR Monographs RSS" />
+  <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="ElevenWorld engineering essays in English and Chinese" />
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="ElevenWorld engineering decisions RSS" />
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ElevenWorld" />
-  <meta property="og:title" content="ElevenWorld — What rules can compute, never leave for models to guess." />
-  <meta property="og:description" content="Bilingual engineering monographs, rejected-path ledgers, open-source AI agent gates (rulemason, liuyao-engine), and live GEO citation experiments by elevenworld." />
+  <meta property="og:title" content="ElevenWorld — If rules can calculate it, never let a model guess." />
+  <meta property="og:description" content="Engineering decisions, open-source projects, GEO experiments and personal reflections by ElevenWorld, in English and Chinese." />
 
   <link rel="icon" type="image/svg+xml" href="/assets/brand/elevenworld-avatar.svg" />
   <link rel="apple-touch-icon" href="/assets/brand/raster/elevenworld-avatar.png" />
@@ -33,7 +33,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@500;600&family=Noto+Serif+SC:wght@500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/styles/index.css" />
+  <link rel="stylesheet" href="/styles/index.css?v=20261231" />
+  <link rel="stylesheet" href="/styles/editions.css?v=20261231" />
   <script>
     /* Pre-paint: apply stored theme & motion preference to avoid a flash */
     (function () {
@@ -60,7 +61,7 @@
           "https://github.com/rulemason/rulemason",
           "https://github.com/yaomancy/liuyao-engine"
         ],
-        "jobTitle": "Independent AI Systems Engineer",
+        "jobTitle": "Product designer and creator of AI products",
         "knowsAbout": [
           "AI Agents",
           "Deterministic Rule Engines",
@@ -77,14 +78,14 @@
         "name": "ElevenWorld",
         "inLanguage": ["en", "zh-CN"],
         "author": { "@id": "https://elevenworld.dev/#elevenworld" },
-        "description": "Engineering decision records (ADRs), rejected-path ledgers, open-source AI tools, and public GEO discovery experiments."
+        "description": "Engineering decisions, open-source projects, GEO experiments and personal reflections by ElevenWorld."
       }
     ]
   }
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#app-main">Skip to primary monograph</a>
+  <a class="skip-link" href="#app-main">Skip to main content</a>
   <div class="paper-grain" aria-hidden="true"></div>
   <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
 
@@ -94,8 +95,8 @@
     <!-- Static Semantic Fallback for Zero-JS Crawlers & Edge Retrieval Pipelines -->
     <noscript>
       <article style="max-width:680px;margin:48px auto;padding:0 20px;">
-        <h1>elevenworld — Technical Monographs</h1>
-        <p>What rules can compute with certainty, never leave for models to guess. Deterministic AI systems, coding agent AST gates (rulemason), symbolic engines (liuyao-engine), LLM blind evaluations, and SEO/GEO discovery experiments.</p>
+        <h1>ElevenWorld — Engineering decisions and projects</h1>
+        <p>If rules can calculate it, never let a model guess. Explore coding agent checks (rulemason), symbolic rule engines (liuyao-engine), blind model evaluations, and SEO and GEO experiments.</p>
         <p>Machine-readable endpoints: <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a></p>
       </article>
     </noscript>
@@ -108,7 +109,7 @@
     <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command Palette">
       <div class="cmd-input-row">
         <span id="cmd-mark" aria-hidden="true"></span>
-        <input id="cmd-input" class="cmd-input" type="text" autocomplete="off" placeholder="Search monographs, systems, GEO experiments..." oninput="window.ELEVEN_APP.onCmdInput(this.value)" onkeydown="window.ELEVEN_APP.onCmdKey(event)" role="combobox" aria-controls="cmd-list" aria-expanded="true" />
+        <input id="cmd-input" class="cmd-input" type="text" autocomplete="off" oninput="window.ELEVEN_APP.onCmdInput(this.value)" onkeydown="window.ELEVEN_APP.onCmdKey(event)" role="combobox" aria-controls="cmd-list" aria-expanded="true" />
         <button type="button" id="cmd-esc-btn" class="ctrl-btn" style="height:24px;padding:0 7px;" onclick="window.ELEVEN_APP.closeCmd()">ESC</button>
       </div>
       <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
@@ -118,9 +119,15 @@
 
   <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="/scripts/language.js"></script>
   <script src="/scripts/brand-mark.js"></script>
-  <script src="/scripts/content.js"></script>
-  <script src="/scripts/specimens.js"></script>
-  <script src="/scripts/app.js"></script>
+  <script src="/scripts/landscape.js"></script>
+  <script src="/scripts/hero-cycle.js"></script>
+  <script src="/scripts/content.js?v=20261231"></script>
+  <script src="/scripts/life-notes.js?v=20261231"></script>
+  <script src="/scripts/chapter-art.js"></script>
+  <script src="/scripts/specimens.js?v=20261231"></script>
+  <script src="/scripts/contracts.js?v=20261231"></script>
+  <script src="/scripts/app.js?v=20261231"></script>
 </body>
 </html>
