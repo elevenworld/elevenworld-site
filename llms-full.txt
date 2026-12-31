@@ -1,6 +1,6 @@
 # ElevenWorld — Complete Bilingual Technical Monograph Corpus (/llms-full.txt)
 
-> Author: Jincheng Xie (https://github.com/elevenworld) | Location: Hangzhou, China
+> Author: elevenworld (https://github.com/elevenworld) | Location: Hangzhou, China
 
 > Engineering Thesis: What rules can compute with certainty, never leave for models to guess. Code settles facts; AI speaks human.
 

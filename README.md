@@ -1,6 +1,6 @@
 # ElevenWorld — Deterministic Systems, AI Agents & GEO Research
 
-Flagship bilingual (`EN` / `中文`) technical monograph site and GEO discovery testbed for **Jincheng Xie** ([@elevenworld](https://github.com/elevenworld)).
+Flagship bilingual (`EN` / `中文`) technical monograph site and GEO discovery testbed for [**elevenworld**](https://github.com/elevenworld).
 
 > *"What rules can compute with certainty, never leave for models to guess. Conclusions are settled by deterministic programs; AI is responsible only for speaking human."*
 >

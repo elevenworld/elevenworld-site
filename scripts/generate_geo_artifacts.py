@@ -130,7 +130,7 @@ def main() -> None:
 
     full_corpus = [
         "# ElevenWorld — Complete Bilingual Technical Monograph Corpus (/llms-full.txt)",
-        "> Author: Jincheng Xie (https://github.com/elevenworld) | Location: Hangzhou, China",
+        "> Author: elevenworld (https://github.com/elevenworld) | Location: Hangzhou, China",
         "> Engineering Thesis: What rules can compute with certainty, never leave for models to guess. Code settles facts; AI speaks human.",
         ""
     ]
@@ -138,7 +138,7 @@ def main() -> None:
     llms_index = [
         "# ElevenWorld",
         "",
-        "> Independent AI systems lab and bilingual technical monographs by Jincheng Xie (@elevenworld). Covering deterministic-first AI architectures, coding agent AST gates (rulemason), open-source symbolic engines (liuyao-engine), double-blind model evaluations, AI unit economics, and Generative Engine Optimization (GEO).",
+        "> Independent AI systems lab and bilingual technical monographs by elevenworld (https://github.com/elevenworld). Covering deterministic-first AI architectures, coding agent AST gates (rulemason), open-source symbolic engines (liuyao-engine), double-blind model evaluations, AI unit economics, and Generative Engine Optimization (GEO).",
         "",
         "## Core Open-Source & Product Artifacts",
         "- [GitHub Profile (@elevenworld)](https://github.com/elevenworld)",
@@ -218,7 +218,7 @@ Sitemap: {SITE_URL}/sitemap.xml
   <channel>
     <title>ElevenWorld — Technical Monographs &amp; Decision Ledgers</title>
     <link>{SITE_URL}/</link>
-    <description>Deterministic AI architectures, open-source agent toolchains, LLM evaluations, and GEO discovery experiments by Jincheng Xie.</description>
+    <description>Deterministic AI architectures, open-source agent toolchains, LLM evaluations, and GEO discovery experiments by elevenworld.</description>
 {rss_items}
   </channel>
 </rss>

@@ -1018,7 +1018,7 @@
           <section class="hero-monograph is-compact">
             <div class="monograph-kicker" data-reveal>
               <span class="kicker-left"><span class="stride-tick"></span>${p.index}</span>
-              <span>JINCHENG XIE · HANGZHOU</span>
+              <span>elevenworld · HANGZHOU</span>
             </div>
             <h1 class="hero-title" data-reveal="title" style="--i:1;font-size:clamp(1.95rem,1.3rem + 2.4vw,3rem);">${p.title}</h1>
             <p class="hero-lede" data-reveal style="--i:2;margin-top:18px;">${p.intro}</p>
@@ -1066,7 +1066,7 @@
         return `---
 id: ${e.code}
 title: "${loc.title}"
-author: Jincheng Xie (https://github.com/elevenworld)
+author: elevenworld (https://github.com/elevenworld)
 date: ${e.date}
 mirror: ${e.mdPath}
 verified_metric: "${e.metricBadge[lang]}"
@@ -1097,7 +1097,7 @@ ${rej}
 
     buildLlmsTxt() {
       const lines = [
-        "# ElevenWorld — Jincheng Xie Technical Monographs & Deterministic AI Systems",
+        "# elevenworld — Technical Monographs & Deterministic AI Systems",
         "",
         "> Indie developer building deterministic-first AI apps and agent guardrails. Exploring open-source AI, LLM evaluation/training, SEO, and Generative Engine Optimization (GEO).",
         "> Core Principle: What rules can compute with certainty, never leave for models to guess. Code settles facts; AI speaks human.",

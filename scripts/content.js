@@ -5,7 +5,7 @@
 
 window.ELEVEN_DATA = {
   meta: {
-    author: "Jincheng Xie",
+    author: "elevenworld",
     handle: "elevenworld",
     github: "https://github.com/elevenworld",
     location: { en: "Hangzhou · 30.27°N", zh: "杭州 · 30.27°N" },
@@ -102,7 +102,7 @@ window.ELEVEN_DATA = {
 
     zh: {
       siteTitle: "ElevenWorld — 确定性系统、AI Agent 与 GEO 搜索实验手稿",
-      siteDesc: "谢锦程 (ElevenWorld) 的硬核技术专著与工程决策账本：开源 AI、Coding Agent 规则关卡、模型评测微调与 SEO/GEO 双引擎可发现性研究。",
+      siteDesc: "elevenworld 的硬核技术专著与工程决策账本：开源 AI、Coding Agent 规则关卡、模型评测微调与 SEO/GEO 双引擎可发现性研究。",
       nav: {
         writing: "决策档案",
         systems: "开源与产品",
@@ -927,7 +927,7 @@ window.ELEVEN_DATA = {
     en: {
       index: "04 // ENGINEERING PROTOCOL & COLOPHON",
       title: "Four Questions Before Any Line of AI Code",
-      intro: "ElevenWorld is the unified technical home of Jincheng Xie—consolidating earlier product decision notes (formerly bycong.com) with ongoing open-source AI, agent guardrail, LLM evaluation, and GEO discovery research.",
+      intro: "elevenworld is a unified technical home—consolidating earlier product decision notes (formerly bycong.com) with ongoing open-source AI, agent guardrail, LLM evaluation, and GEO discovery research.",
       creed: "What rules can compute with certainty, never leave for models to guess. Conclusions are settled by deterministic programs; AI is responsible only for speaking human.",
       questions: [
         {
@@ -955,7 +955,7 @@ window.ELEVEN_DATA = {
     zh: {
       index: "04 // 工程方法论与建站说明",
       title: "每写一行 AI 产品代码前，先回答四个问题",
-      intro: "ElevenWorld 是谢锦程（Jincheng Xie）全新的双语硬核技术主场——完整承接并升级了原「剥洋葱 (bycong.com)」的产品取舍手记基因，进一步拓展至开源 AI 引擎、Coding Agent 规则关卡、模型评测训练与 SEO/GEO 双引擎可发现性实验。",
+      intro: "elevenworld 是全新的双语硬核技术主场——完整承接并升级了原「剥洋葱 (bycong.com)」的产品取舍手记基因，进一步拓展至开源 AI 引擎、Coding Agent 规则关卡、模型评测训练与 SEO/GEO 双引擎可发现性实验。",
       creed: "能用规则算准的，绝不交给模型去猜。结论由确定性程序算定，AI 只负责讲人话。",
       questions: [
         {

@@ -1,6 +1,6 @@
 # ElevenWorld
 
-> Independent AI systems lab and bilingual technical monographs by Jincheng Xie (@elevenworld). Covering deterministic-first AI architectures, coding agent AST gates (rulemason), open-source symbolic engines (liuyao-engine), double-blind model evaluations, AI unit economics, and Generative Engine Optimization (GEO).
+> Independent AI systems lab and bilingual technical monographs by elevenworld (https://github.com/elevenworld). Covering deterministic-first AI architectures, coding agent AST gates (rulemason), open-source symbolic engines (liuyao-engine), double-blind model evaluations, AI unit economics, and Generative Engine Optimization (GEO).
 
 ## Core Open-Source & Product Artifacts
 - [GitHub Profile (@elevenworld)](https://github.com/elevenworld)

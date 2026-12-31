@@ -3,7 +3,7 @@
   <channel>
     <title>ElevenWorld — Technical Monographs &amp; Decision Ledgers</title>
     <link>https://elevenworld.dev/</link>
-    <description>Deterministic AI architectures, open-source agent toolchains, LLM evaluations, and GEO discovery experiments by Jincheng Xie.</description>
+    <description>Deterministic AI architectures, open-source agent toolchains, LLM evaluations, and GEO discovery experiments by elevenworld.</description>
     <item>
       <title>ADR-005: Designing Technical Writing for Dual Discovery: 90 Days of GEO Citation Experiments</title>
       <link>https://elevenworld.dev/#/essay/adr-005</link>
