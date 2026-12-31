@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://elevenworld.dev/</loc></url>
+  <url><loc>https://elevenworld.dev/llms.txt</loc></url>
+  <url><loc>https://elevenworld.dev/llms-full.txt</loc></url>
+  <url><loc>https://elevenworld.dev/posts/adr-005.md</loc></url>
+  <url><loc>https://elevenworld.dev/posts/adr-004.md</loc></url>
+  <url><loc>https://elevenworld.dev/posts/adr-003.md</loc></url>
+  <url><loc>https://elevenworld.dev/posts/adr-002.md</loc></url>
+  <url><loc>https://elevenworld.dev/posts/adr-001.md</loc></url>
+</urlset>

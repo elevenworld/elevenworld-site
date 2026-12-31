@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>ElevenWorld — Technical Monographs &amp; Decision Ledgers</title>
+    <link>https://elevenworld.dev/</link>
+    <description>Deterministic AI architectures, open-source agent toolchains, LLM evaluations, and GEO discovery experiments by Jincheng Xie.</description>
+    <item>
+      <title>ADR-005: Designing Technical Writing for Dual Discovery: 90 Days of GEO Citation Experiments</title>
+      <link>https://elevenworld.dev/#/essay/adr-005</link>
+      <guid>https://elevenworld.dev/posts/adr-005.md</guid>
+      <pubDate>2026-12-18</pubDate>
+      <description>Traditional SEO optimizes for link ranking; Generative Engine Optimization (GEO) optimizes for retrieval chunking and claim verification. Here is the exact HTML + Markdown architecture that tripled accurate citations in Perplexity and ChatGPT Search.</description>
+    </item>
+    <item>
+      <title>ADR-004: Why Style Prompts Drift After Turn 4: Enforcing Human-Grade Code with AST Gates (rulemason)</title>
+      <link>https://elevenworld.dev/#/essay/adr-004</link>
+      <guid>https://elevenworld.dev/posts/adr-004.md</guid>
+      <pubDate>2026-11-26</pubDate>
+      <description>Stuffing 2,000 tokens of coding conventions into AGENTS.md or .cursorrules feels productive until multi-turn tool output pushes instructions into attention decay. Moving enforcement to deterministic pre/post checkpoints cut diff bloat by 42%.</description>
+    </item>
+    <item>
+      <title>ADR-003: 60 Blind Runs Before One Button: Model Benchmarking &amp; Two-Stage Chaining in Klarpix</title>
+      <link>https://elevenworld.dev/#/essay/adr-003</link>
+      <guid>https://elevenworld.dev/posts/adr-003.md</guid>
+      <pubDate>2026-10-14</pubDate>
+      <description>Benchmarks on clean academic datasets lie about real family albums. By stripping model labels across 15 damaged photo archetypes (60 runs), GFPGAN won every face blind pick—until physical creases forced a two-stage pipeline behind a single tap.</description>
+    </item>
+    <item>
+      <title>ADR-002: Let Code Compute, Let Models Speak: JSON Fact Contracts Between Symbolic Engines and LLMs</title>
+      <link>https://elevenworld.dev/#/essay/adr-002</link>
+      <guid>https://elevenworld.dev/posts/adr-002.md</guid>
+      <pubDate>2026-09-28</pubDate>
+      <description>Language models predict plausible tokens; they do not execute deterministic discrete math. Separating Yaomancy into an Apache-2.0 rule engine (liuyao-engine) and a strictly read-only LLM expression layer eliminated symbolic hallucinations across every domain I build.</description>
+    </item>
+    <item>
+      <title>ADR-001: Order-of-Magnitude Cost Tiers: How Per-Inference GPU Cost Dictates Product Design</title>
+      <link>https://elevenworld.dev/#/essay/adr-001</link>
+      <guid>https://elevenworld.dev/posts/adr-001.md</guid>
+      <pubDate>2026-09-19</pubDate>
+      <description>Classic SaaS has near-zero marginal cost; AI apps bleed GPU dollars per tap. Anchoring Klarpix around a single 1-credit baseline—splitting tiers only when marginal cost jumps an order of magnitude, and killing monthly subscriptions—kept unit economics positive from day one.</description>
+    </item>
+  </channel>
+</rss>

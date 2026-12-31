@@ -1,0 +1,25 @@
+# Render Blueprint for ElevenWorld (Single-Service FastAPI + Optional Neon Postgres)
+# Follows Yaomancy Render Dogfood & Neon Handbooks (#15 & #20)
+
+services:
+  - type: web
+    name: elevenworld-site
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt && python scripts/generate_geo_artifacts.py
+    startCommand: uvicorn app.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: RATE_PER_IP_PER_MIN
+        value: "30"
+      - key: ANALYTICS_SRC
+        value: ""
+      - key: ANALYTICS_WEBSITE_ID
+        value: ""
