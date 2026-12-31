@@ -1,12 +1,11 @@
-# Render Blueprint for elevenworld (Single-Service FastAPI + Optional Neon Postgres)
-# Follows Yaomancy Render Dogfood & Neon Handbooks (#15 & #20)
-
+# Standby only. Production uses the Worker defined in wrangler.jsonc.
 services:
   - type: web
     name: elevenworld-site
     runtime: python
     plan: free
     region: singapore
+    autoDeployTrigger: "off"
     buildCommand: pip install -r requirements.txt && python scripts/generate_geo_artifacts.py
     startCommand: uvicorn app.api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health

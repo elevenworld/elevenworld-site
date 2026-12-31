@@ -19,8 +19,8 @@
       GEO 爬虫与手稿访问聚合统计 (/admin)
     </h1>
     <p class="section-sub" style="margin-bottom: 24px;"
-      data-en="Statistics come from Neon Postgres when DATABASE_URL is set. Otherwise, they come from the local JSONL file on this instance.">
-      配置了 Neon <code>DATABASE_URL</code> 时读取持久化 Postgres 数据，未配置时回退读取当前实例的本地 JSONL。
+      data-en="View the latest 5,000 events. The result shows which data source was used.">
+      查看最近 5,000 条访问记录的汇总，查询结果会标明数据来源。
     </p>
 
     <div class="specimen-box" style="margin-top: 0;">
@@ -33,7 +33,7 @@
           <input
             id="token-input"
             type="password"
-            placeholder="输入 Render Environment 中的 ADMIN_TOKEN..."
+            placeholder="输入 ADMIN_TOKEN…"
             style="flex:1;min-width:220px;padding:8px 12px;border:1px solid var(--rule-strong);border-radius:var(--radius-sm);background:var(--bg-paper);color:var(--ink-primary);font-family:var(--font-mono);font-size:0.8rem;"
             required
           />
@@ -52,7 +52,7 @@
     if (english) {
       document.documentElement.lang = "en";
       document.querySelectorAll("[data-en]").forEach(el => { el.textContent = el.dataset.en; });
-      document.getElementById("token-input").placeholder = "Enter ADMIN_TOKEN from your Render environment";
+      document.getElementById("token-input").placeholder = "Enter ADMIN_TOKEN";
     }
 
     async function loadStats(e) {

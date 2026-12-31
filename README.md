@@ -10,7 +10,7 @@ Flagship bilingual (`EN` / `中文`) technical monograph site and GEO discovery 
 
 ## Architecture Highlights
 
-- **Language selection** — Share `/?lang=en#/archive` or `/?lang=zh#/archive` to open a specific edition. Without a language parameter FastAPI uses the reader’s saved language, then the browser’s preferred supported language, with English as the fallback. The language switch stores the choice in local storage and a first-party `ew_lang` cookie so it also applies before JavaScript runs.
+- **Language selection** — Share `/?lang=en#/archive` or `/?lang=zh#/archive` to open a specific edition. Without a language parameter the Worker uses the reader’s saved language, then the browser’s preferred supported language, with English as the fallback. The language switch stores the choice in local storage and a first-party `ew_lang` cookie so it also applies before JavaScript runs.
 - **Homepage metadata** — Edit the bilingual titles and descriptions in `scripts/content.js` and the shared markup in `templates/index.html`. Run `python scripts/generate_geo_artifacts.py` and include both generated files, `index.html` and `index.zh.html`, in the commit.
 - **"Stride & Horizon" Brand Design System**: combines the walking 11 and its horizon arc with three layouts in `styles/editions.css`. Both light and dark themes are supported.
 - **Dual-Surface Human ⇄ Agent Architecture**:
@@ -18,10 +18,8 @@ Flagship bilingual (`EN` / `中文`) technical monograph site and GEO discovery 
   - `scripts/contracts.js` builds both formats from the same localized document. Copy uses the entire active representation, including the article’s evidence, examples and rejected paths. Reading mode copies Markdown. The archive respects the current filter.
   - The footer opens the site-wide contract library (`#/agent`) with the raw index and a compact fact list. A link such as `#/agent/adr-005` opens that article in contract mode.
   - Deterministic static GEO compiler (`scripts/generate_geo_artifacts.py`) producing `/llms.txt`, `/llms-full.txt`, `/posts/adr-*.md`, `/robots.txt`, `/sitemap.xml`, and `/feed.xml`.
-- **Single-Service FastAPI + Neon Telemetry (`uvicorn app.api.main:app`)**:
-  - Serves the frontend, raw Markdown mirrors, and `GET /health` from a single Render Web Service.
-  - Non-blocking AI/GEO crawler & reader telemetry (`GPTBot`, `OAI-SearchBot`, `PerplexityBot`, `ClaudeBot`, `Google-Extended`): persists to **Neon Postgres** when `DATABASE_URL` is set, or falls back transparently to local `data/events.jsonl`.
-  - Token-guarded `GET /admin` & `GET /admin/stats` dashboard (`ADMIN_TOKEN`), plus optional zero-cookie Umami injection (`ANALYTICS_SRC`, `ANALYTICS_WEBSITE_ID`).
+- **Cloudflare Workers + Static Assets** — The Worker selects the initial language and serves the admin UI. Static Assets delivers the public files staged by `scripts/build_assets.py`. HTML is bundled separately. The repository root is never published.
+- **Neon Postgres** — The Worker uses the Neon HTTP driver to read and write the existing `ew_telemetry_events` table. Reader events wait for a successful insert. AI crawler and Markdown mirror events run in the background. A database outage leaves the reading experience intact and returns a 503 for unavailable statistics.
 
 ---
 
@@ -50,34 +48,36 @@ python3 scripts/brand/trace_logos.py <dir-with-source-pngs> assets/brand
 
 ---
 
-## Local Development
+## Run the production stack locally
+
+Use Node.js 22.22 or later and Python 3.12. The static generator uses the Python standard library.
+
+```bash
+npm ci
+npm run check
+npm test
+npm run dev
+```
+
+Wrangler serves the site at `http://localhost:8787`. The homepage, articles, feeds and static assets work offline. For telemetry tests with real data, use a separate Neon branch with the existing telemetry schema. Set `DATABASE_URL` and `ADMIN_TOKEN` in an untracked `.dev.vars` file. Automated tests override these bindings and do not need database access.
+
+## Deploy and verify
+
+1. Keep the production `DATABASE_URL` and `ADMIN_TOKEN` in the **elevenworld-site** Worker's encrypted secrets. Optional Umami injection requires both `ANALYTICS_SRC` and `ANALYTICS_WEBSITE_ID`.
+2. Run `npm run check`, `npm test` and `npx wrangler deploy --dry-run`. Review changes to the generated editions and GEO files. Use `npm run deploy` after Wrangler login for a manual release. The build stages only the assets listed in `scripts/build_assets.py`.
+3. Verify [health](https://elevenworld.dev/health), [Chinese](https://elevenworld.dev/?lang=zh), [English](https://elevenworld.dev/?lang=en), [Markdown](https://elevenworld.dev/posts/adr-005.md) and the [admin dashboard](https://elevenworld.dev/admin). Health reports Worker configuration without querying Neon. Open an article, then refresh the dashboard to verify database access. Send the token in the `X-Admin-Token` header.
+4. Both proxied DNS records retain the standby Render origin. Worker routes in `wrangler.jsonc` cover both names. A Cloudflare 301 rule redirects `www.elevenworld.dev` to `elevenworld.dev` with the path and query preserved. Keep standalone workers.dev URLs disabled.
+
+## Recovery
+
+For a bad Worker release, use the previous working Cloudflare deployment with both secret bindings. For an origin fallback, resume only the **elevenworld-site** Render service and verify its direct `/health` and dashboard first. Then remove the two Worker routes, keeping the proxied DNS records, 301 rule and Neon database intact. Confirm the apex serves both languages from Render. Reapply the routes only after fixing and verifying the Worker.
+
+The original FastAPI application remains available for local development and recovery. Render auto-deploy is disabled in `render.yaml`.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-
-# Rebuild both homepage editions, the sitemap, Markdown mirrors and feeds
 python scripts/generate_geo_artifacts.py
-
-# Run smoke & unit tests
-PYTHONPATH=. pytest -v
-node --test tests/contracts.test.js
-
-# Start single-service server
+python -m pytest -q
 uvicorn app.api.main:app --reload --port 4321
 ```
-
----
-
-## 5-Minute Render Blueprint + Neon Deployment (Yaomancy Pattern)
-
-1. **Render Blueprint**:
-   - Sign in to [Render Dashboard](https://dashboard.render.com) with GitHub → **New +** → **Blueprint**.
-   - Connect `elevenworld/elevenworld-site`. Render reads [`render.yaml`](./render.yaml) automatically (`region: singapore`, `healthCheckPath: /health`, auto-generated `ADMIN_TOKEN`).
-2. **Optional Neon Postgres Persistence** (so crawler & reading stats survive free-tier restarts):
-   - Create a free project on [Neon](https://neon.tech) in **AWS Singapore (`ap-southeast-1`)**.
-   - Copy the pooled `postgresql://...?sslmode=require` string into Render → **Environment** → `DATABASE_URL`.
-3. **Verify**:
-   - Check `https://<your-domain>/health` → `{"status": "ok", ...}`
-   - Check `https://<your-domain>/llms.txt` & `https://<your-domain>/posts/adr-005.md`
-   - Open `https://<your-domain>/admin` and paste `ADMIN_TOKEN` from Render Environment to view aggregated AI bot & monograph stats.

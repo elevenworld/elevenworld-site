@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "elevenworld-site",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "elevenworld.dev/*", "zone_name": "elevenworld.dev" },
+    { "pattern": "www.elevenworld.dev/*", "zone_name": "elevenworld.dev" }
+  ],
+  "secrets": { "required": ["DATABASE_URL", "ADMIN_TOKEN"] },
+  "preview_urls": false,
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/", "/admin", "/admin/*", "/api/*", "/health", "/posts/*", "/llms.txt", "/llms-full.txt", "/feed.xml", "/sitemap.xml"]
+  },
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.xml"], "fallthrough": true }],
+  "ratelimits": [
+    { "name": "EVENT_LIMITER", "namespace_id": "11201", "simple": { "limit": 30, "period": 60 } },
+    { "name": "ADMIN_LIMITER", "namespace_id": "11202", "simple": { "limit": 12, "period": 60 } }
+  ]
+}

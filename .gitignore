@@ -7,3 +7,12 @@ venv/
 data/
 drafts/
 .DS_Store
+
+# Cloudflare Workers
+node_modules/
+.wrangler/
+dist/
+.dev.vars
+.dev.vars.*
+.env.*
+worker-configuration.d.ts
