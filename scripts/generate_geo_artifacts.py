@@ -2,6 +2,7 @@
 """
 elevenworld Deterministic Static GEO & Syndication Artifact Builder.
 Reads scripts/content.js via Node and compiles:
+  - /index.html and /index.zh.html
   - /llms.txt
   - /llms-full.txt
   - /posts/adr-001.md .. /posts/adr-005.md
@@ -13,12 +14,43 @@ Reads scripts/content.js via Node and compiles:
 import json
 import re
 import subprocess
+from html import escape as escape_html
 from pathlib import Path
+from string import Template
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = ROOT / "posts"
 SITE_URL = "https://elevenworld.dev"
+
+
+def script_json(value: str) -> str:
+    return json.dumps(value, ensure_ascii=False).replace("<", r"\u003c")
+
+
+def build_homepages(data: dict) -> None:
+    template = Template((ROOT / "templates/index.html").read_text(encoding="utf-8"))
+    for lang, filename in (("en", "index.html"), ("zh", "index.zh.html")):
+        ui = data["ui"][lang]
+        zh = lang == "zh"
+        html = template.substitute(
+            html_lang="zh-CN" if zh else "en",
+            title=escape_html(ui["siteTitle"]),
+            description=escape_html(ui["siteDesc"]),
+            description_json=script_json(ui["siteDesc"]),
+            job_title_json=script_json(ui["jobTitle"]),
+            skip=escape_html(ui["skip"]),
+            index_title=escape_html(ui["indexTitle"]),
+            corpus_title=escape_html(ui["corpusTitle"]),
+            feed_title=escape_html(ui["feedTitle"]),
+            command_title=escape_html(ui["commandTitle"]),
+            command_keys="".join(f"<span>{escape_html(key)}</span>" for key in ui["commandKeys"]),
+            canonical=f"{SITE_URL}/?lang={lang}",
+            locale="zh_CN" if zh else "en_US",
+            other_locale="en_US" if zh else "zh_CN",
+            endpoints="机器可读文件" if zh else "Machine-readable files",
+        )
+        (ROOT / filename).write_text(html, encoding="utf-8")
 
 
 def strip_html(raw: str) -> str:
@@ -124,12 +156,13 @@ def main() -> None:
     import shutil
 
     if not shutil.which("node"):
-        if (ROOT / "llms.txt").is_file() and POSTS_DIR.is_dir() and any(POSTS_DIR.glob("*.md")):
+        if all((ROOT / name).is_file() for name in ("index.html", "index.zh.html", "llms.txt")) and any(POSTS_DIR.glob("*.md")):
             print("Node runtime not present; verified pre-compiled GEO artifacts on disk.")
             return
         raise RuntimeError("Node is required to compile scripts/content.js when pre-built artifacts are missing.")
 
     data = load_content()
+    build_homepages(data)
     author = data["meta"]["author"]
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -198,7 +231,8 @@ Sitemap: {SITE_URL}/sitemap.xml
     (ROOT / "robots.txt").write_text(robots, encoding="utf-8")
 
     # sitemap.xml
-    urls = [f"{SITE_URL}/", f"{SITE_URL}/llms.txt", f"{SITE_URL}/llms-full.txt"]
+    urls = [f"{SITE_URL}/", f"{SITE_URL}/?lang=zh", f"{SITE_URL}/?lang=en",
+            f"{SITE_URL}/llms.txt", f"{SITE_URL}/llms-full.txt"]
     for e in data["essays"]:
         urls.append(f"{SITE_URL}{e['mdPath']}")
     sitemap_entries = "\n".join(f"  <url><loc>{escape(u)}</loc></url>" for u in urls)
@@ -230,7 +264,7 @@ Sitemap: {SITE_URL}/sitemap.xml
 </rss>
 """
     (ROOT / "feed.xml").write_text(rss, encoding="utf-8")
-    print(f"Generated {len(data['essays'])} ADR markdown mirrors, llms.txt, llms-full.txt, robots.txt, sitemap.xml, and feed.xml.")
+    print(f"Generated both homepages, {len(data['essays'])} ADR markdown mirrors, llms.txt, llms-full.txt, robots.txt, sitemap.xml, and feed.xml.")
 
 
 if __name__ == "__main__":

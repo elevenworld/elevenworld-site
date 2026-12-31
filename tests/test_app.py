@@ -4,6 +4,9 @@ Automated smoke & unit tests for elevenworld Render + Neon single-service deploy
 
 from __future__ import annotations
 
+import json
+import re
+from html import escape
 from pathlib import Path
 
 import pytest
@@ -21,6 +24,58 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.delenv("ANALYTICS_SRC", raising=False)
     monkeypatch.delenv("ANALYTICS_WEBSITE_ID", raising=False)
     return TestClient(main_mod.app)
+
+
+@pytest.mark.parametrize("lang", ["zh", "en"])
+def test_homepage_seo_before_javascript(client: TestClient, lang: str) -> None:
+    zh = lang == "zh"
+    title = "elevenworld — 设计、技术与生活" if zh else "elevenworld — Design, Technology & Life"
+    description = (
+        "我是 elevenworld，产品设计师，也是 AI 产品创造者。这里记录我在产品设计、AI 研发、开源实践与 GEO 实验中的探索，也分享生活感悟。"
+        if zh else
+        "I’m elevenworld, a product designer and creator of AI products. I share my experiences "
+        "in AI development, open source and GEO, alongside reflections on everyday life."
+    )
+    url = f"https://elevenworld.dev/?lang={lang}"
+    other = "en" if zh else "zh"
+    client.cookies.set("ew_lang", other)
+    res = client.get(f"/?lang={lang}", headers={"Accept-Language": other})
+    assert res.status_code == 200
+    source = res.text
+    assert f'<html lang="{res.headers["content-language"]}"' in source
+    assert res.headers["content-language"] == ("zh-CN" if zh else "en")
+    assert f"<title>{escape(title)}</title>" in source
+    assert f'<meta name="description" content="{escape(description)}"' in source
+    assert f'property="og:title" content="{escape(title)}"' in source
+    assert f'property="og:description" content="{escape(description)}"' in source
+    assert f'property="og:url" content="{url}"' in source
+    assert f'rel="canonical" href="{url}"' in source
+    assert 'hreflang="zh-CN" href="https://elevenworld.dev/?lang=zh"' in source
+    assert 'hreflang="en" href="https://elevenworld.dev/?lang=en"' in source
+    assert f"<p>{escape(description)}</p>" in source.split("<noscript>")[1].split("</noscript>")[0]
+    schema = re.search(r'<script type="application/ld\+json">(.*?)</script>', source, re.S)
+    assert schema and json.loads(schema[1])["@graph"][1]["description"] == description
+    assert f"<loc>{url}</loc>" in client.get("/sitemap.xml").text
+
+
+def test_homepage_language_preference_and_cache(client: TestClient) -> None:
+    def edition(path: str, languages: str) -> str:
+        res = client.get(path, headers={"Accept-Language": languages})
+        assert {"accept-language", "cookie"} <= set(res.headers["vary"].lower().split(", "))
+        assert "private" in res.headers["cache-control"]
+        return res.headers["content-language"]
+
+    assert edition("/", "zh-TW,en;q=0.9") == "zh-CN"
+    assert edition("/", "zh;q=0.4,en-US;q=0.8") == "en"
+    assert edition("/", "de,zh;q=0.8,en;q=0.6") == "zh-CN"
+    assert edition("/", "zh;q=0") == "en"
+    assert edition("/?lang=zh-CN", "en") == "zh-CN"
+    assert edition("/?lang=invalid", "zh") == "zh-CN"
+    client.cookies.set("ew_lang", "en")
+    assert edition("/", "zh-CN") == "en"
+    client.cookies.set("ew_lang", "zh")
+    assert edition("/", "en-US") == "zh-CN"
+    assert edition("/?lang=en", "zh-CN") == "en"
 
 
 def test_health_endpoint(client: TestClient) -> None:

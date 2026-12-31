@@ -14,7 +14,7 @@ test("An English link overrides a saved preference until the reader chooses a la
   const { runInNewContext } = require("node:vm");
   const saved = new Map([["ew_lang", "zh"]]);
   const page = {
-    window: {}, URL, URLSearchParams, navigator: { language: "en-US" },
+    window: {}, document: { cookie: "" }, URL, URLSearchParams, navigator: { language: "en-US" },
     location: new URL("https://elevenworld.dev/?ref=rss&lang=en#/essay/adr-003"),
     localStorage: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) },
     history: { replaceState: (_, __, url) => { page.location = url; } }
@@ -23,7 +23,9 @@ test("An English link overrides a saved preference until the reader chooses a la
   const language = page.window.ELEVEN_LANGUAGE;
   assert.equal(language.current(), "en");
   assert.equal(saved.get("ew_lang"), "zh");
+  assert.equal(page.document.cookie, "");
   language.select("zh");
+  assert.match(page.document.cookie, /^ew_lang=zh;.*SameSite=Lax; Secure$/);
   assert.equal(page.location.href, "https://elevenworld.dev/?ref=rss&lang=zh#/essay/adr-003");
   assert.equal(language.current(), "zh");
   page.location.search = "";
@@ -31,6 +33,12 @@ test("An English link overrides a saved preference until the reader chooses a la
   assert.equal(page.location.search, "");
   assert.equal(saved.get("ew_lang"), "en");
   assert.equal(language.current(), "en");
+  saved.clear();
+  assert.equal(language.current("zh-CN"), "zh");
+  assert.equal(language.current("en"), "en");
+  saved.set("ew_lang", "zh");
+  assert.equal(language.current("en"), "zh");
+  assert.match(page.document.cookie, /^ew_lang=zh;/);
 });
 
 test("English contracts only keep the author's original name and the characters studied in calligraphy", () => {

@@ -92,7 +92,7 @@
 
   const App = {
     state: {
-      lang: window.ELEVEN_LANGUAGE.current(),
+      lang: window.ELEVEN_LANGUAGE.current(document.documentElement.lang),
       theme: localStorage.getItem("ew_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       mode: "human", // 'human' | 'agent'
       route: "home",
@@ -175,9 +175,24 @@
 
     applyLangAttributes() {
       const isZh = this.state.lang === "zh";
+      const ui = DATA.ui[this.state.lang];
       document.documentElement.setAttribute("lang", isZh ? "zh-CN" : "en");
+      document.querySelector(".skip-link").textContent = ui.skip;
+      document.querySelectorAll("link[data-title]").forEach(link => { link.title = ui[link.dataset.title]; });
+      document.querySelector(".cmd-dialog").setAttribute("aria-label", ui.commandTitle);
+      document.querySelectorAll(".cmd-foot span").forEach((el, i) => { el.textContent = ui.commandKeys[i]; });
+      const canonical = document.querySelector(`link[hreflang="${isZh ? "zh-CN" : "en"}"]`).href;
+      document.querySelector('link[rel="canonical"]').href = canonical;
+      document.querySelector('meta[property="og:url"]').content = canonical;
+      document.querySelector('meta[property="og:locale"]').content = isZh ? "zh_CN" : "en_US";
+      document.querySelector('meta[property="og:locale:alternate"]').content = isZh ? "en_US" : "zh_CN";
+      const schema = document.querySelector('script[type="application/ld+json"]');
+      const graph = JSON.parse(schema.textContent);
+      graph["@graph"].find(node => node["@type"] === "Person").jobTitle = ui.jobTitle;
+      graph["@graph"].find(node => node["@type"] === "WebSite").description = ui.siteDesc;
+      schema.textContent = JSON.stringify(graph);
       const search = document.getElementById("cmd-input");
-      search.placeholder = DATA.ui[this.state.lang].cmdPlaceholder;
+      search.placeholder = ui.cmdPlaceholder;
       search.setAttribute("aria-label", isZh ? "搜索全站" : "Search this site");
     },
 
@@ -557,6 +572,8 @@
 
       document.title = title ? title + " · elevenworld" : ui.siteTitle;
       document.querySelector('meta[name="description"]').content = description;
+      document.querySelector('meta[property="og:title"]').content = document.title;
+      document.querySelector('meta[property="og:description"]').content = description;
       if (chapter) main.insertAdjacentHTML("afterbegin", this.renderChapterHead(ui, chapter));
       this.renderFooter(ui);
       this.renderCmdList();

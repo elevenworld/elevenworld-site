@@ -1,4 +1,4 @@
-# elevenworld — Deterministic Systems, AI Agents & GEO Research
+# elevenworld — Design, Technology & Life
 
 Flagship bilingual (`EN` / `中文`) technical monograph site and GEO discovery testbed for [**elevenworld**](https://github.com/elevenworld).
 
@@ -10,7 +10,8 @@ Flagship bilingual (`EN` / `中文`) technical monograph site and GEO discovery 
 
 ## Architecture Highlights
 
-- **Language selection** — Share `/?lang=en#/archive` or `/?lang=zh#/archive` to open a specific edition. Without a language parameter the site uses the reader’s saved choice, then the browser language.
+- **Language selection** — Share `/?lang=en#/archive` or `/?lang=zh#/archive` to open a specific edition. Without a language parameter FastAPI uses the reader’s saved language, then the browser’s preferred supported language, with English as the fallback. The language switch stores the choice in local storage and a first-party `ew_lang` cookie so it also applies before JavaScript runs.
+- **Homepage metadata** — Edit the bilingual titles and descriptions in `scripts/content.js` and the shared markup in `templates/index.html`. Run `python scripts/generate_geo_artifacts.py` and include both generated files, `index.html` and `index.zh.html`, in the commit.
 - **"Stride & Horizon" Brand Design System**: combines the walking 11 and its horizon arc with three layouts in `styles/editions.css`. Both light and dark themes are supported.
 - **Dual-Surface Human ⇄ Agent Architecture**:
   - The page switch or command palette replaces the reading content in place with the current page’s Markdown or JSON. Use the same switch or Escape to return to the saved reading position.
@@ -55,7 +56,7 @@ python3 scripts/brand/trace_logos.py <dir-with-source-pngs> assets/brand
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
-# Recompile static /llms.txt and /posts/*.md after editing scripts/content.js
+# Rebuild both homepage editions, the sitemap, Markdown mirrors and feeds
 python scripts/generate_geo_artifacts.py
 
 # Run smoke & unit tests

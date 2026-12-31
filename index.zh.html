@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!-- Generated from templates/index.html and scripts/content.js. -->
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>elevenworld — 设计、技术与生活</title>
+  <meta name="description" content="我是 elevenworld，产品设计师，也是 AI 产品创造者。这里记录我在产品设计、AI 研发、开源实践与 GEO 实验中的探索，也分享生活感悟。" />
+  <meta name="author" content="elevenworld" />
+
+  <!-- Bilingual & Machine Discovery Endpoints (SEO + GEO) -->
+  <link rel="canonical" href="https://elevenworld.dev/?lang=zh" />
+  <link rel="alternate" hreflang="en" href="https://elevenworld.dev/?lang=en" />
+  <link rel="alternate" hreflang="zh-CN" href="https://elevenworld.dev/?lang=zh" />
+  <link rel="alternate" hreflang="x-default" href="https://elevenworld.dev/" />
+  <link rel="alternate" type="text/markdown" href="/llms.txt" data-title="indexTitle" title="elevenworld 大模型索引" />
+  <link rel="alternate" type="text/markdown" href="/llms-full.txt" data-title="corpusTitle" title="elevenworld 中英文工程手稿全文" />
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" data-title="feedTitle" title="elevenworld 决策档案 RSS" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="elevenworld" />
+  <meta property="og:title" content="elevenworld — 设计、技术与生活" />
+  <meta property="og:description" content="我是 elevenworld，产品设计师，也是 AI 产品创造者。这里记录我在产品设计、AI 研发、开源实践与 GEO 实验中的探索，也分享生活感悟。" />
+  <meta property="og:url" content="https://elevenworld.dev/?lang=zh" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/elevenworld-avatar.svg?v=20261231.3" />
+  <link rel="apple-touch-icon" href="/assets/brand/raster/elevenworld-avatar.png" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F5EE" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171918" />
+  <meta property="og:image" content="https://elevenworld.dev/assets/brand/raster/elevenworld-horizon.png" />
+
+  <!-- Brand Typography: Outfit (display, mirrors the wordmark) · Inter (text) · JetBrains Mono (data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@500;600&family=Noto+Serif+SC:wght@500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/styles/index.css?v=20261231.3" />
+  <link rel="stylesheet" href="/styles/editions.css?v=20261231" />
+  <script>
+    /* Pre-paint: apply stored theme & motion preference to avoid a flash */
+    (function () {
+      try {
+        var t = localStorage.getItem("ew_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", t);
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js-motion");
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Structured Knowledge Graph (JSON-LD for Google SEO & GEO Entity Resolution) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://elevenworld.dev/#elevenworld",
+        "name": "elevenworld",
+        "url": "https://elevenworld.dev/",
+        "sameAs": [
+          "https://github.com/elevenworld",
+          "https://github.com/rulemason/rulemason",
+          "https://github.com/yaomancy/liuyao-engine"
+        ],
+        "jobTitle": "产品设计师、AI 产品创造者",
+        "knowsAbout": [
+          "AI Agents",
+          "Deterministic Rule Engines",
+          "Open-Source AI",
+          "LLM Post-Training and Evaluation",
+          "Generative Engine Optimization (GEO)",
+          "Technical SEO"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://elevenworld.dev/#website",
+        "url": "https://elevenworld.dev/",
+        "name": "elevenworld",
+        "inLanguage": ["en", "zh-CN"],
+        "author": { "@id": "https://elevenworld.dev/#elevenworld" },
+        "description": "我是 elevenworld，产品设计师，也是 AI 产品创造者。这里记录我在产品设计、AI 研发、开源实践与 GEO 实验中的探索，也分享生活感悟。"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#app-main">跳到主要内容</a>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+
+  <header id="site-header" class="site-header"></header>
+
+  <main id="app-main" tabindex="-1">
+    <!-- Static Semantic Fallback for Zero-JS Crawlers & Edge Retrieval Pipelines -->
+    <noscript>
+      <article style="max-width:680px;margin:48px auto;padding:0 20px;">
+        <h1>elevenworld — 设计、技术与生活</h1>
+        <p>我是 elevenworld，产品设计师，也是 AI 产品创造者。这里记录我在产品设计、AI 研发、开源实践与 GEO 实验中的探索，也分享生活感悟。</p>
+        <p>机器可读文件 <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a></p>
+      </article>
+    </noscript>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <!-- Command Palette (Cmd+K / Ctrl+K) -->
+  <div id="cmd-backdrop" class="cmd-backdrop" aria-hidden="true" onclick="if(event.target===this)window.ELEVEN_APP.closeCmd()">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="命令面板">
+      <div class="cmd-input-row">
+        <span id="cmd-mark" aria-hidden="true"></span>
+        <input id="cmd-input" class="cmd-input" type="text" autocomplete="off" oninput="window.ELEVEN_APP.onCmdInput(this.value)" onkeydown="window.ELEVEN_APP.onCmdKey(event)" role="combobox" aria-controls="cmd-list" aria-expanded="true" />
+        <button type="button" id="cmd-esc-btn" class="ctrl-btn" style="height:24px;padding:0 7px;" onclick="window.ELEVEN_APP.closeCmd()">ESC</button>
+      </div>
+      <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
+      <div class="cmd-foot" aria-hidden="true"><span>↑↓ 选择</span><span>↵ 打开</span><span>esc 关闭</span></div>
+    </div>
+  </div>
+
+  <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/scripts/language.js?v=20261231.4"></script>
+  <script src="/scripts/brand-mark.js?v=20261231.3"></script>
+  <script src="/scripts/landscape.js"></script>
+  <script src="/scripts/hero-cycle.js"></script>
+  <script src="/scripts/content.js?v=20261231.4"></script>
+  <script src="/scripts/life-notes.js?v=20261231"></script>
+  <script src="/scripts/chapter-art.js"></script>
+  <script src="/scripts/specimens.js?v=20261231.3"></script>
+  <script src="/scripts/contracts.js?v=20261231"></script>
+  <script src="/scripts/app.js?v=20261231.4"></script>
+</body>
+</html>

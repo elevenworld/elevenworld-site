@@ -61,8 +61,33 @@ def _allow_event_write(ip: str) -> bool:
     return True
 
 
-def _render_index_html() -> str:
-    raw = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
+def _homepage_language(request: Request) -> str:
+    # Match the browser's language switch. Shared links override a saved preference.
+    requested = request.query_params.get("lang", "").lower().split("-")[0]
+    if requested in ("zh", "en"):
+        return requested
+    saved = request.cookies.get("ew_lang")
+    if saved in ("zh", "en"):
+        return saved
+
+    best_lang, best_weight = "en", 0.0
+    for item in request.headers.get("accept-language", "").lower().split(","):
+        tag, _, params = item.partition(";")
+        lang = tag.strip().split("-")[0]
+        if lang not in ("zh", "en"):
+            continue
+        try:
+            weight = float(params.strip().removeprefix("q=")) if params else 1.0
+        except ValueError:
+            continue
+        if best_weight < weight <= 1:
+            best_lang, best_weight = lang, weight
+    return best_lang
+
+
+def _render_index_html(lang: str) -> str:
+    filename = "index.zh.html" if lang == "zh" else "index.html"
+    raw = (ROOT_DIR / filename).read_text(encoding="utf-8")
     analytics_src = os.getenv("ANALYTICS_SRC", "").strip()
     website_id = os.getenv("ANALYTICS_WEBSITE_ID", "").strip()
     if analytics_src and website_id:
@@ -100,7 +125,12 @@ def health_check() -> dict[str, Any]:
 @app.get("/", response_class=HTMLResponse)
 def serve_home(request: Request) -> HTMLResponse:
     _log_geo_or_bot_hit(request, "html_home")
-    return HTMLResponse(_render_index_html())
+    lang = _homepage_language(request)
+    return HTMLResponse(_render_index_html(lang), headers={
+        "Content-Language": "zh-CN" if lang == "zh" else "en",
+        "Vary": "Accept-Language, Cookie",
+        "Cache-Control": "private, no-cache",
+    })
 
 
 @app.get("/llms.txt")

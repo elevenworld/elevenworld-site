@@ -16,8 +16,15 @@ window.ELEVEN_DATA = {
 
   ui: {
     en: {
-      siteTitle: "elevenworld — Deterministic Systems, AI Agents & GEO Research",
-      siteDesc: `${ELEVEN_AUTHOR}’s engineering decisions and experiments in open-source AI, coding agents, model evaluation and fine-tuning, SEO and GEO.`,
+      siteTitle: "elevenworld — Design, Technology & Life",
+      jobTitle: "Product designer and creator of AI products",
+      skip: "Skip to main content",
+      indexTitle: "elevenworld LLM Index",
+      corpusTitle: "elevenworld engineering essays in English and Chinese",
+      feedTitle: "elevenworld engineering decisions RSS",
+      commandTitle: "Command Palette",
+      commandKeys: ["↑↓ navigate", "↵ open", "esc close"],
+      siteDesc: `I’m ${ELEVEN_AUTHOR}, a product designer and creator of AI products. I share my experiences in AI development, open source and GEO, alongside reflections on everyday life.`,
       nav: {
         archive: "Decisions",
         systems: "Projects",
@@ -85,8 +92,15 @@ window.ELEVEN_DATA = {
     },
 
     zh: {
-      siteTitle: "elevenworld — 确定性系统、AI Agent 与 GEO 搜索实验手稿",
-      siteDesc: "elevenworld 的硬核技术专著与工程决策账本：开源 AI、Coding Agent 规则关卡、模型评测微调与 SEO/GEO 双引擎可发现性研究。",
+      siteTitle: "elevenworld — 设计、技术与生活",
+      jobTitle: "产品设计师、AI 产品创造者",
+      skip: "跳到主要内容",
+      indexTitle: "elevenworld 大模型索引",
+      corpusTitle: "elevenworld 中英文工程手稿全文",
+      feedTitle: "elevenworld 决策档案 RSS",
+      commandTitle: "命令面板",
+      commandKeys: ["↑↓ 选择", "↵ 打开", "esc 关闭"],
+      siteDesc: `我是 ${ELEVEN_AUTHOR}，产品设计师，也是 AI 产品创造者。这里记录我在产品设计、AI 研发、开源实践与 GEO 实验中的探索，也分享生活感悟。`,
       nav: {
         archive: "决策档案",
         systems: "开源与产品",
