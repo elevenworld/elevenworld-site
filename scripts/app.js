@@ -5,6 +5,46 @@
 (function () {
   const DATA = window.ELEVEN_DATA;
   const SPEC = window.ELEVEN_SPECIMENS;
+  const BRAND = window.ELEVEN_BRAND;
+
+  /* ------------------------------------------------------------------------
+     Brand primitives (geometry traced from assets/brand — see scripts/brand)
+     ------------------------------------------------------------------------ */
+  const Brand = {
+    /** Inline stride mark: each leg is its own <path> so CSS can animate the "step". */
+    mark(cls = "") {
+      const legs = BRAND.legs.map((d, i) => `<path class="ew-leg ew-leg-${i + 1}" d="${d}"/>`).join("");
+      return `<svg class="ew-mark ${cls}" viewBox="${BRAND.viewBox}" aria-hidden="true" focusable="false"><g fill="currentColor">${legs}</g></svg>`;
+    },
+    /** App-icon tile: cream stride legs on vermilion. */
+    tile(cls = "") {
+      return `<span class="ew-tile ${cls}" aria-hidden="true">${this.mark()}</span>`;
+    },
+    /** Wordmark from the cached sprite; ink = currentColor, stride "l"s = --ew-accent. */
+    wordmark(cls = "ew-wordmark", label = "elevenworld") {
+      const [, , w, h] = BRAND.wordmarkViewBox.split(" ").map(Number);
+      return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"><use href="/assets/brand/sprite.svg#ew-wordmark" width="${w}" height="${h}"/></svg>`;
+    },
+    /** Crescent horizon (filled, tapered ends) — mirrors the logo's vermilion arc. */
+    horizon(cls = "horizon-arc") {
+      return `<svg class="${cls}" viewBox="0 0 200 26" preserveAspectRatio="none" aria-hidden="true"><path d="M2 24 Q100 -4 198 22 Q100 8 2 24Z" fill="currentColor"/></svg>`;
+    },
+    /** Full-width horizon divider: hairline arc + vermilion crescent that draws in. */
+    horizonRule(viewW = 1200, h = 26) {
+      return `<svg viewBox="0 0 ${viewW} ${h}" preserveAspectRatio="none" aria-hidden="true">
+          <path class="arc-rule" d="M0 ${h - 1} Q${viewW / 2} -${h - 4} ${viewW} ${h - 1}" fill="none" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          <path class="arc-accent" d="M${viewW * 0.18} ${h * 0.62} Q${viewW / 2} -${h * 0.7} ${viewW * 0.82} ${h * 0.62} Q${viewW / 2} -${h * 0.3} ${viewW * 0.18} ${h * 0.62}Z" fill="currentColor"/>
+        </svg>`;
+    }
+  };
+
+  const ICONS = {
+    sun: '<svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
+    moon: '<svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.3 8.3 0 0 1 9.4 4a8.3 8.3 0 1 0 10.6 10.6Z"/></svg>',
+    search: '<svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.9 4.9"/></svg>'
+  };
+
+  const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const App = {
     state: {
@@ -16,14 +56,21 @@
       filter: "all",
       heroScenario: "rulemason",
       cmdQuery: "",
-      cmdOpen: false
+      cmdOpen: false,
+      cmdIndex: 0
     },
+
+    _thumbs: {},
+    _booted: false,
 
     init() {
       this.applyTheme(this.state.theme);
       this.applyLangAttributes();
       this.bindGlobalEvents();
+      const mark = document.getElementById("cmd-mark");
+      if (mark) mark.innerHTML = Brand.mark();
       this.parseHash();
+      this._booted = true;
     },
 
     applyTheme(theme) {
@@ -32,20 +79,45 @@
       localStorage.setItem("ew_theme", theme);
       const btn = document.getElementById("theme-toggle-btn");
       if (btn) {
-        btn.innerHTML = theme === "dark" ? '☀<span class="cmd-label"> Light</span>' : '☾<span class="cmd-label"> Dark</span>';
-        btn.setAttribute("aria-label", theme === "dark" ? "Switch to Archival Paper light mode" : "Switch to Carbon Ink dark mode");
+        btn.innerHTML = this.themeBtnInner();
+        btn.setAttribute("aria-label", theme === "dark" ? "Switch to Horizon Cream light mode" : "Switch to Carbon Ink dark mode");
       }
     },
 
+    themeBtnInner() {
+      return this.state.theme === "dark"
+        ? `${ICONS.sun}<span class="cmd-label">Light</span>`
+        : `${ICONS.moon}<span class="cmd-label">Dark</span>`;
+    },
+
+    /** Theme switch: a circular "horizon" reveal expanding from the toggle button. */
     toggleTheme() {
-      this.applyTheme(this.state.theme === "dark" ? "light" : "dark");
+      const next = this.state.theme === "dark" ? "light" : "dark";
+      if (!document.startViewTransition || prefersReducedMotion()) {
+        this.applyTheme(next);
+        return;
+      }
+      const root = document.documentElement;
+      const btn = document.getElementById("theme-toggle-btn");
+      const r = btn ? btn.getBoundingClientRect() : { left: window.innerWidth, top: 0, width: 0, height: 0 };
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      root.style.setProperty("--vt-x", `${x}px`);
+      root.style.setProperty("--vt-y", `${y}px`);
+      root.style.setProperty("--vt-r", `${radius}px`);
+      root.classList.add("is-theme-vt");
+      const vt = document.startViewTransition(() => this.applyTheme(next));
+      vt.finished.finally(() => root.classList.remove("is-theme-vt"));
     },
 
     setLang(lang) {
-      this.state.lang = lang;
-      localStorage.setItem("ew_lang", lang);
-      this.applyLangAttributes();
-      this.render();
+      this.transition(() => {
+        this.state.lang = lang;
+        localStorage.setItem("ew_lang", lang);
+        this.applyLangAttributes();
+        this.render();
+      });
     },
 
     toggleLang() {
@@ -78,11 +150,15 @@
     },
 
     setMode(mode) {
-      this.state.mode = mode;
+      if (mode === this.state.mode) return;
       if (mode === "agent") {
         this.sendEvent("agent_contract_view");
+        this._streamAgent = true;
       }
-      this.render();
+      this.transition(() => {
+        this.state.mode = mode;
+        this.render();
+      });
     },
 
     navigate(hash) {
@@ -95,44 +171,219 @@
 
     parseHash() {
       const raw = (window.location.hash || "#/").replace(/^#/, "");
+      let route = "home";
+      let essayId = null;
       if (raw.startsWith("/essay/")) {
         const id = raw.replace("/essay/", "").trim();
         const exists = DATA.essays.some((e) => e.id === id);
-        this.state.route = exists ? "essay" : "home";
-        this.state.essayId = exists ? id : null;
+        route = exists ? "essay" : "home";
+        essayId = exists ? id : null;
       } else if (raw === "/systems") {
-        this.state.route = "systems";
-        this.state.essayId = null;
+        route = "systems";
       } else if (raw === "/geo-lab") {
-        this.state.route = "geo";
-        this.state.essayId = null;
+        route = "geo";
       } else if (raw === "/protocol") {
-        this.state.route = "manifesto";
-        this.state.essayId = null;
-      } else {
-        this.state.route = "home";
-        this.state.essayId = null;
+        route = "manifesto";
       }
-      this.sendEvent(this.state.route === "essay" ? "monograph_open" : "page_view", raw || "/");
-      window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
-      this.render();
+      this.sendEvent(route === "essay" ? "monograph_open" : "page_view", raw || "/");
+      this.transition(() => {
+        this.state.route = route;
+        this.state.essayId = essayId;
+        window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+        this.render();
+      });
+    },
+
+    /* ======================================================================
+       MOTION ENGINE
+       ====================================================================== */
+
+    /**
+     * Route-level transition. Uses the View Transitions API (cross-fade + rise) when
+     * available; content already in the viewport is revealed instantly inside the
+     * transition so it is not animated twice. Without VT, in-view content staggers in.
+     */
+    transition(update) {
+      const canVT = this._booted && document.startViewTransition && !prefersReducedMotion();
+      if (!canVT) {
+        this._instantReveal = false;
+        update();
+        return;
+      }
+      document.startViewTransition(() => {
+        this._instantReveal = true;
+        update();
+        this._instantReveal = false;
+      });
+    },
+
+    afterRender() {
+      this.syncThumbs();
+      this.setupReveals({ instant: !!this._instantReveal });
+      this.updateScrollState();
+      if (this.state.mode === "agent" && this._streamAgent) {
+        this._streamAgent = false;
+        this.streamAgentContract();
+      }
+    },
+
+    /** Scroll reveal: [data-reveal] elements rise in once, staggered by --i. */
+    setupReveals({ instant = false, except = null } = {}) {
+      const nodes = document.querySelectorAll("[data-reveal]:not(.is-in)");
+      if (!document.documentElement.classList.contains("js-motion") || !("IntersectionObserver" in window)) {
+        nodes.forEach((el) => el.classList.add("is-in"));
+        return;
+      }
+      if (!this._io) {
+        this._io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.add("is-in");
+                this._io.unobserve(en.target);
+              }
+            });
+          },
+          { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
+        );
+      }
+      const vh = window.innerHeight;
+      nodes.forEach((el) => {
+        if (instant && !(except && el.matches(except)) && el.getBoundingClientRect().top < vh) {
+          el.classList.add("is-instant", "is-in");
+          requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("is-instant")));
+          return;
+        }
+        this._io.observe(el);
+      });
+    },
+
+    /** Sliding thumbs for every [data-seg] control; animates from the last known position. */
+    syncThumbs(animate = true) {
+      document.querySelectorAll("[data-seg]").forEach((seg) => {
+        const key = seg.dataset.seg;
+        let thumb = seg.querySelector(":scope > .seg-thumb");
+        if (!thumb) {
+          thumb = document.createElement("span");
+          thumb.className = "seg-thumb";
+          thumb.setAttribute("aria-hidden", "true");
+          seg.prepend(thumb);
+        }
+        const active = seg.querySelector(".is-active");
+        if (!active || !seg.offsetParent) {
+          thumb.style.opacity = "0";
+          return;
+        }
+        thumb.style.opacity = "1";
+        const next = { x: active.offsetLeft, y: active.offsetTop, w: active.offsetWidth, h: active.offsetHeight };
+        const prev = this._thumbs[key];
+        const apply = (p) => {
+          thumb.style.setProperty("--thumb-x", `${p.x}px`);
+          thumb.style.setProperty("--thumb-y", `${p.y}px`);
+          thumb.style.setProperty("--thumb-w", `${p.w}px`);
+          thumb.style.setProperty("--thumb-h", `${p.h}px`);
+        };
+        thumb.classList.add("no-anim");
+        apply(animate && prev ? prev : next);
+        void thumb.offsetWidth; // commit start position
+        thumb.classList.remove("no-anim");
+        apply(next);
+        this._thumbs[key] = next;
+      });
+    },
+
+    /** Agent mode: the Markdown contract "streams" in like a model response. */
+    streamAgentContract() {
+      const pre = document.querySelector("#app-main .agent-pre");
+      if (!pre || prefersReducedMotion()) return;
+      const full = pre.textContent;
+      const step = Math.max(24, Math.ceil(full.length / 46));
+      let n = 0;
+      pre.textContent = "";
+      pre.classList.add("is-streaming");
+      const tick = () => {
+        if (!pre.isConnected) return;
+        n = Math.min(full.length, n + step);
+        pre.textContent = full.slice(0, n);
+        if (n < full.length) requestAnimationFrame(tick);
+        else pre.classList.remove("is-streaming");
+      };
+      requestAnimationFrame(tick);
+    },
+
+    updateScrollState() {
+      const y = window.scrollY;
+      const bar = document.getElementById("reading-progress");
+      if (bar) {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? Math.min(1, Math.max(0, y / docH)) : 0;
+        bar.style.setProperty("--progress", pct.toFixed(4));
+      }
+      const header = document.getElementById("site-header");
+      if (header) header.classList.toggle("is-scrolled", y > 8);
+
+      // Essay scroll-spy: highlight the section currently under the masthead
+      if (this.state.route === "essay" && this.state.mode === "human") {
+        const links = document.querySelectorAll(".rail-toc a[data-spy]");
+        let current = null;
+        links.forEach((a) => {
+          const target = document.getElementById(a.dataset.spy);
+          if (target && target.getBoundingClientRect().top < 150) current = a;
+        });
+        links.forEach((a) => a.classList.toggle("is-current", a === current));
+      }
     },
 
     bindGlobalEvents() {
       window.addEventListener("hashchange", () => this.parseHash());
 
-      window.addEventListener("scroll", () => {
-        const bar = document.getElementById("reading-progress");
-        if (!bar) return;
-        const docH = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
-        bar.style.width = pct.toFixed(1) + "%";
-      }, { passive: true });
+      let ticking = false;
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            this.updateScrollState();
+            ticking = false;
+          });
+        },
+        { passive: true }
+      );
+
+      let resizeTimer;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => this.syncThumbs(false), 120);
+      });
+
+      // Hero emblem leans toward the pointer, like the "11" taking its next stride
+      if (window.matchMedia("(pointer: fine)").matches && !prefersReducedMotion()) {
+        let leanFrame = 0;
+        window.addEventListener(
+          "pointermove",
+          (e) => {
+            if (leanFrame) return;
+            leanFrame = requestAnimationFrame(() => {
+              leanFrame = 0;
+              const emblem = document.querySelector(".hero-emblem");
+              if (!emblem) return;
+              const lean = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth - 0.5) * 2));
+              emblem.style.setProperty("--lean", lean.toFixed(3));
+            });
+          },
+          { passive: true }
+        );
+      }
 
       window.addEventListener("keydown", (e) => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "");
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
           this.toggleCmd();
+        } else if (e.key === "/" && !typing && !this.state.cmdOpen) {
+          e.preventDefault();
+          this.openCmd();
         } else if (e.key === "Escape" && this.state.cmdOpen) {
           this.closeCmd();
         }
@@ -151,29 +402,28 @@
 
       if (this.state.mode === "agent") {
         main.innerHTML = this.renderAgentContractView(ui);
-        this.renderFooter(ui);
-        return;
-      }
-
-      switch (this.state.route) {
-        case "essay":
-          main.innerHTML = this.renderEssayView(ui);
-          break;
-        case "systems":
-          main.innerHTML = `<div class="shell">${this.renderSystemsSection(ui, true)}</div>`;
-          break;
-        case "geo":
-          main.innerHTML = this.renderFullGeoLabView(ui);
-          break;
-        case "manifesto":
-          main.innerHTML = this.renderProtocolView(ui);
-          break;
-        default:
-          main.innerHTML = this.renderHomeView(ui);
+      } else {
+        switch (this.state.route) {
+          case "essay":
+            main.innerHTML = this.renderEssayView(ui);
+            break;
+          case "systems":
+            main.innerHTML = `<div class="shell">${this.renderSystemsSection(ui, true)}</div>`;
+            break;
+          case "geo":
+            main.innerHTML = this.renderFullGeoLabView(ui);
+            break;
+          case "manifesto":
+            main.innerHTML = this.renderProtocolView(ui);
+            break;
+          default:
+            main.innerHTML = this.renderHomeView(ui);
+        }
       }
 
       this.renderFooter(ui);
       this.renderCmdList();
+      this.afterRender();
     },
 
     renderHeader(ui) {
@@ -210,16 +460,10 @@
       header.innerHTML = `
         <div class="shell header-inner">
           <a href="#/" id="brand-home-link" class="brand-lockup" aria-label="ElevenWorld Home">
-            <svg class="pixel-mark" viewBox="0 0 32 32" aria-hidden="true">
-              <rect width="32" height="32" rx="5" fill="var(--ink-primary)"/>
-              <rect x="8" y="7" width="3" height="18" fill="var(--bg-paper)"/>
-              <rect x="5" y="10" width="3" height="3" fill="var(--bg-paper)"/>
-              <rect x="16" y="7" width="3" height="18" fill="var(--bg-paper)"/>
-              <rect x="13" y="10" width="3" height="3" fill="var(--bg-paper)"/>
-              <rect class="seal-dot" x="22" y="20" width="5" height="5" fill="var(--accent-seal)"/>
-            </svg>
+            ${Brand.tile()}
             <div class="brand-text">
               <span class="brand-name">ElevenWorld</span>
+              ${Brand.wordmark("ew-wordmark", "elevenworld")}
               <span class="brand-coord">${coord}</span>
             </div>
           </a>
@@ -229,7 +473,7 @@
           </nav>
 
           <div class="header-controls">
-            <div class="mode-toggle" role="group" aria-label="Human or Agent Contract Mode">
+            <div class="mode-toggle" data-seg="mode" role="group" aria-label="Human or Agent Contract Mode">
               <button type="button" id="mode-human-btn" data-mode="human" class="mode-btn ${
                 this.state.mode === "human" ? "is-active" : ""
               }" onclick="window.ELEVEN_APP.setMode('human')">${ui.modes.human}</button>
@@ -243,10 +487,11 @@
             </button>
 
             <button type="button" id="theme-toggle-btn" class="ctrl-btn" onclick="window.ELEVEN_APP.toggleTheme()" aria-label="Switch Theme">
-              ${this.state.theme === "dark" ? '☀<span class="cmd-label"> Light</span>' : '☾<span class="cmd-label"> Dark</span>'}
+              ${this.themeBtnInner()}
             </button>
 
             <button type="button" id="cmd-open-btn" class="ctrl-btn" onclick="window.ELEVEN_APP.toggleCmd()" aria-label="Open Command Palette">
+              ${ICONS.search}
               <span class="cmd-label">Search</span>
               <span class="kbd-hint">⌘K</span>
             </button>
@@ -286,37 +531,54 @@
         })
         .join("");
 
+      return `
+        <section class="hero-monograph">
+          <div class="monograph-kicker" data-reveal style="--i:0">
+            <span class="kicker-left"><span class="stride-tick"></span>${ui.hero.kickerLeft}</span>
+            <span>${ui.hero.kickerRight}</span>
+          </div>
+
+          <div class="hero-top">
+            <h1 class="hero-title" data-reveal="title" style="--i:1">${ui.hero.titleHtml}</h1>
+            <div class="hero-emblem" aria-hidden="true">
+              <span class="emblem-orbit"></span>
+              ${Brand.mark()}
+              ${Brand.horizon()}
+            </div>
+          </div>
+
+          <div class="hero-grid">
+            <p class="hero-lede" data-reveal style="--i:3">${ui.hero.ledeHtml}</p>
+            <div class="hero-colophon-meta" data-reveal style="--i:4">
+              ${colophonHtml}
+            </div>
+          </div>
+
+          <!-- Signature Dual-Layer Architecture Live Specimen -->
+          ${this.renderHeroSpecimen(ui)}
+
+          <div class="hero-horizon" aria-hidden="true">${Brand.horizonRule()}</div>
+        </section>
+      `;
+    },
+
+    renderHeroSpecimen(ui) {
+      const lang = this.state.lang;
       const activeScen = DATA.heroScenarios.find((s) => s.id === this.state.heroScenario) || DATA.heroScenarios[0];
       const tabsHtml = DATA.heroScenarios
         .map(
           (s) =>
-            `<button type="button" id="hero-tab-${s.id}" class="spec-tab ${
+            `<button type="button" id="hero-tab-${s.id}" role="tab" aria-selected="${s.id === activeScen.id}" class="spec-tab ${
               s.id === activeScen.id ? "is-active" : ""
             }" onclick="window.ELEVEN_APP.setHeroScenario('${s.id}')">${s.tab[lang]}</button>`
         )
         .join("");
 
       return `
-        <section class="hero-monograph">
-          <div class="monograph-kicker">
-            <span class="kicker-left"><span class="seal-square"></span>${ui.hero.kickerLeft}</span>
-            <span>${ui.hero.kickerRight}</span>
-          </div>
-
-          <h1 class="hero-title">${ui.hero.titleHtml}</h1>
-
-          <div class="hero-grid">
-            <p class="hero-lede">${ui.hero.ledeHtml}</p>
-            <div class="hero-colophon-meta">
-              ${colophonHtml}
-            </div>
-          </div>
-
-          <!-- Signature Dual-Layer Architecture Live Specimen -->
-          <div class="specimen-box">
+          <div class="specimen-box" id="hero-specimen" data-reveal style="--i:5">
             <div class="specimen-bar">
-              <span class="specimen-label"><span class="seal-square"></span>${ui.heroSpecimen.barLabel}</span>
-              <div class="specimen-tabs" role="tablist">
+              <span class="specimen-label"><span class="stride-tick"></span>${ui.heroSpecimen.barLabel}</span>
+              <div class="specimen-tabs" data-seg="hero-scenario" role="tablist">
                 ${tabsHtml}
               </div>
             </div>
@@ -342,13 +604,22 @@
               </div>
             </div>
           </div>
-        </section>
       `;
     },
 
+    /** Scenario tabs: swap only the specimen (thumb slides, lanes re-enter) — no full re-render. */
     setHeroScenario(id) {
+      if (id === this.state.heroScenario) return;
       this.state.heroScenario = id;
-      this.render();
+      const box = document.getElementById("hero-specimen");
+      if (!box) return this.render();
+      box.outerHTML = this.renderHeroSpecimen(DATA.ui[this.state.lang]);
+      const fresh = document.getElementById("hero-specimen");
+      fresh.classList.add("is-in", "is-swapping");
+      setTimeout(() => fresh.classList.remove("is-swapping"), 700);
+      this.syncThumbs();
+      const tab = document.getElementById(`hero-tab-${id}`);
+      if (tab) tab.focus({ preventScroll: true });
     },
 
     renderWritingSection(ui) {
@@ -368,17 +639,17 @@
       );
 
       const rowsHtml = filtered
-        .map((essay) => {
+        .map((essay, i) => {
           const loc = essay[lang];
           return `
-            <li class="ledger-row">
+            <li class="ledger-row" data-reveal style="--i:${Math.min(i, 6)}">
               <a href="#/essay/${essay.id}" id="open-${essay.id}" class="ledger-link">
                 <div class="ledger-code">
                   <span class="adr-id">${essay.code}</span>
                   <span>${essay.date}</span>
                 </div>
                 <div class="ledger-main">
-                  <h3 class="ledger-title">${loc.title}</h3>
+                  <h3 class="ledger-title"><span class="ledger-mark" aria-hidden="true">${Brand.mark()}</span><span>${loc.title}</span></h3>
                   <p class="ledger-excerpt">${loc.excerpt}</p>
                   <div class="ledger-tags">
                     <span>${loc.categoryLabel}</span>
@@ -391,6 +662,7 @@
                 <div class="ledger-metric-col">
                   <span class="metric-delta">${essay.metricBadge[lang]}</span>
                   <span class="rejected-count">✕ ${loc.rejectedPaths.length} ${ui.writingSection.rejectedSuffix}</span>
+                  <span class="ledger-arrow" aria-hidden="true">→</span>
                 </div>
               </a>
             </li>
@@ -400,7 +672,7 @@
 
       return `
         <section class="section-block" id="writing-ledger">
-          <div class="section-header">
+          <div class="section-header" data-reveal>
             <div class="section-title-wrap">
               <span class="section-index">${ui.writingSection.index}</span>
               <h2 class="section-title">${ui.writingSection.title}</h2>
@@ -408,7 +680,7 @@
             </div>
           </div>
 
-          <div class="filter-strip" role="toolbar" aria-label="Filter monographs by topic">
+          <div class="filter-strip" data-seg="filter" data-reveal style="--i:1" role="toolbar" aria-label="Filter monographs by topic">
             ${filterChips}
           </div>
 
@@ -419,15 +691,23 @@
       `;
     },
 
+    /** Filter: thumb slides to the chip, rows re-enter with a stagger (section-only update). */
     setFilter(f) {
+      if (f === this.state.filter) return;
       this.state.filter = f;
-      this.render();
+      const sec = document.getElementById("writing-ledger");
+      if (!sec) return this.render();
+      sec.outerHTML = this.renderWritingSection(DATA.ui[this.state.lang]);
+      this.syncThumbs();
+      this.setupReveals({ instant: true, except: ".ledger-row" });
+      const chip = document.getElementById(`filter-${f}`);
+      if (chip) chip.focus({ preventScroll: true });
     },
 
     renderSystemsSection(ui, standalone) {
       const lang = this.state.lang;
       const cardsHtml = DATA.systems
-        .map((sys) => {
+        .map((sys, i) => {
           const specsHtml = sys.specs
             .map(
               (sp) =>
@@ -439,14 +719,14 @@
             .map((lk) => {
               const label = typeof lk.label === "string" ? lk.label : lk.label[lang];
               if (lk.adr) {
-                return `<a class="sys-link" href="#/essay/${lk.adr}">${label}</a>`;
+                return `<a class="sys-link" href="#/essay/${lk.adr}">${label} →</a>`;
               }
               return `<a class="sys-link" href="${lk.url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
             })
             .join("");
 
           return `
-            <article class="system-sheet" id="sys-${sys.id}">
+            <article class="system-sheet" id="sys-${sys.id}" data-reveal style="--i:${i % 2}">
               <div class="sys-top">
                 <h3 class="sys-name">${sys.name}</h3>
                 <span class="sys-kind">${sys.kind[lang]}</span>
@@ -467,7 +747,7 @@
 
       return `
         <section class="section-block" ${standalone ? 'style="border-bottom:none;"' : ""}>
-          <div class="section-header">
+          <div class="section-header" data-reveal>
             <div class="section-title-wrap">
               <span class="section-index">${ui.systemsSection.index}</span>
               <${headingTag} class="section-title">${ui.systemsSection.title}</${headingTag}>
@@ -501,18 +781,18 @@
 
       return `
         <section class="section-block" style="border-bottom:none;">
-          <div class="section-header">
+          <div class="section-header" data-reveal>
             <div class="section-title-wrap">
               <span class="section-index">${ui.geoSection.index}</span>
               <h2 class="section-title">${ui.geoSection.title}</h2>
               <p class="section-sub">${ui.geoSection.sub}</p>
             </div>
-            <a href="#/geo-lab" id="open-full-geo-lab" class="ctrl-btn" style="height:34px;padding:0 13px;">
+            <a href="#/geo-lab" id="open-full-geo-lab" class="action-pill-btn is-outline">
               ${ui.geoSection.openFullLab}
             </a>
           </div>
 
-          <div class="geo-table-wrap">
+          <div class="geo-table-wrap" data-reveal style="--i:1">
             <table class="geo-table">
               <thead><tr>${ths}</tr></thead>
               <tbody>${rows}</tbody>
@@ -532,7 +812,7 @@
       const loc = essay[lang];
 
       const tocHtml = loc.sections
-        .map((s) => `<li><a href="javascript:void(0)" onclick="document.getElementById('${s.id}').scrollIntoView({behavior:'smooth'})">${s.heading}</a></li>`)
+        .map((s) => `<li><a href="#${s.id}" data-spy="${s.id}" onclick="event.preventDefault();document.getElementById('${s.id}').scrollIntoView({behavior:'smooth'})">${s.heading}</a></li>`)
         .join("");
 
       const sectionsHtml = loc.sections
@@ -550,8 +830,8 @@
 
       const rejectedHtml = loc.rejectedPaths
         .map(
-          (r) => `
-          <div class="rejected-card">
+          (r, i) => `
+          <div class="rejected-card" data-reveal style="--i:${i}">
             <div class="rejected-card-head">
               <span class="rejected-title">✕ ${r.title}</span>
               <span class="badge-status badge-rejected">${r.metric}</span>
@@ -569,14 +849,14 @@
         <div class="shell">
           <div class="article-layout">
             <!-- Left Sticky Marginalia Rail -->
-            <aside class="article-rail" aria-label="Article Marginalia">
+            <aside class="article-rail" aria-label="Article Marginalia" data-reveal="fade" style="--i:2">
               <a href="#/" id="article-back-link" class="back-btn">${ui.article.back}</a>
 
               <div class="rail-section">
                 <span class="rail-heading">${ui.article.tocHeading}</span>
                 <ul class="rail-toc">
                   ${tocHtml}
-                  <li><a href="javascript:void(0)" onclick="document.getElementById('rejected-paths').scrollIntoView({behavior:'smooth'})">${ui.article.rejectedIndex}</a></li>
+                  <li><a href="#rejected-paths" data-spy="rejected-paths" onclick="event.preventDefault();document.getElementById('rejected-paths').scrollIntoView({behavior:'smooth'})">${ui.article.rejectedIndex}</a></li>
                 </ul>
               </div>
 
@@ -594,8 +874,8 @@
             <!-- Main Monograph Essay -->
             <article class="article-main">
               <header class="article-header">
-                <div class="article-eyebrow">
-                  <span class="adr-tag">${essay.code}</span>
+                <div class="article-eyebrow" data-reveal style="--i:0">
+                  <span class="adr-tag"><span class="stride-tick"></span>${essay.code}</span>
                   <span>·</span>
                   <span>${loc.categoryLabel}</span>
                   <span>·</span>
@@ -603,12 +883,12 @@
                   <span>·</span>
                   <span>${essay.readTime[lang]}</span>
                 </div>
-                <h1 class="article-h1">${loc.title}</h1>
-                <p class="article-subtitle">${loc.excerpt}</p>
+                <h1 class="article-h1" data-reveal="title" style="--i:1">${loc.title}</h1>
+                <p class="article-subtitle" data-reveal style="--i:2">${loc.excerpt}</p>
               </header>
 
               <!-- Structured ADR Decision Summary Box -->
-              <section class="adr-summary-card" aria-label="Engineering Decision Record Summary">
+              <section class="adr-summary-card" aria-label="Engineering Decision Record Summary" data-reveal style="--i:3">
                 <div class="adr-field">
                   <span class="adr-field-label">${ui.article.summaryLabels.trigger}</span>
                   <span class="adr-field-val">${loc.decisionBox.trigger}</span>
@@ -634,26 +914,19 @@
               <!-- Graveyard of Rejected Paths -->
               <section class="rejected-ledger" id="rejected-paths">
                 <span class="section-index">${ui.article.rejectedIndex}</span>
-                <h2 class="section-title" style="margin-top:6px;font-size:1.42rem;">${ui.article.rejectedHeading}</h2>
+                <h2 class="section-title" style="margin-top:8px;font-size:1.5rem;">${ui.article.rejectedHeading}</h2>
                 <div class="rejected-grid">
                   ${rejectedHtml}
                 </div>
               </section>
 
-              <!-- Vermilion '11' Pixel Verification Seal -->
-              <footer class="pixel-seal-footer">
+              <!-- Vermilion "11" Stride Verification Seal (stamps in on reveal) -->
+              <footer class="pixel-seal-footer" data-reveal>
                 <div class="seal-stamp-left">
-                  <div class="vermilion-stamp" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 10 10">
-                      <rect x="2" y="1" width="1.6" height="8" fill="currentColor"/>
-                      <rect x="0.8" y="2.4" width="1.2" height="1.4" fill="currentColor"/>
-                      <rect x="6.2" y="1" width="1.6" height="8" fill="currentColor"/>
-                      <rect x="5" y="2.4" width="1.2" height="1.4" fill="currentColor"/>
-                    </svg>
-                  </div>
+                  <div class="vermilion-stamp" aria-hidden="true">${Brand.mark()}</div>
                   <div class="seal-caption">
                     <strong>${ui.article.sealTitle}</strong>
-                    <span>${ui.article.sealSub}<a href="${essay.mdPath}" target="_blank" style="text-decoration:underline;">${essay.mdPath}</a></span>
+                    <span>${ui.article.sealSub}<a href="${essay.mdPath}" target="_blank">${essay.mdPath}</a></span>
                   </div>
                 </div>
                 <button type="button" class="action-pill-btn is-outline" onclick="window.ELEVEN_APP.copyCurrentMarkdown()">
@@ -662,7 +935,7 @@
               </footer>
 
               <!-- Prev / Next ADR Navigation -->
-              <nav style="display:flex;justify-content:space-between;gap:16px;margin-top:28px;font-family:var(--font-mono);font-size:0.78rem;">
+              <nav class="essay-pager" aria-label="Adjacent monographs">
                 <div>${prev ? `<a href="#/essay/${prev.id}" class="sys-link">${ui.article.prevEssay} (${prev.code})</a>` : ""}</div>
                 <div>${next ? `<a href="#/essay/${next.id}" class="sys-link">(${next.code}) ${ui.article.nextEssay}</a>` : ""}</div>
               </nav>
@@ -688,15 +961,15 @@
 
       return `
         <div class="shell">
-          <section class="hero-monograph" style="padding-bottom:32px;">
-            <div class="monograph-kicker">
-              <span class="kicker-left"><span class="seal-square"></span>${ui.geoSection.index}</span>
+          <section class="hero-monograph is-compact">
+            <div class="monograph-kicker" data-reveal>
+              <span class="kicker-left"><span class="stride-tick"></span>${ui.geoSection.index}</span>
               <span>/llms.txt · /llms-full.txt · JSON-LD</span>
             </div>
-            <h1 class="hero-title" style="font-size:clamp(1.9rem,3.6vw,2.8rem);">
+            <h1 class="hero-title" data-reveal="title" style="--i:1;font-size:clamp(1.9rem,1.3rem + 2.4vw,3rem);">
               ${isZh ? "让确定性的一手工程内容，同时被人类与 AI 引擎精准归因。" : "Engineering primary technical work for both human readers and retrieval agents."}
             </h1>
-            <p class="hero-lede" style="margin-top:16px;">
+            <p class="hero-lede" data-reveal style="--i:2;margin-top:18px;">
               ${isZh
                 ? "本站点自身即是 ElevenWorld 的公开 GEO 试验田：静态语义化 HTML 保障零水合截断，首屏量化 ADR 铭牌锁定零号检索切片，构建脚本同步编译静态 /llms.txt 与每篇 .md 机器镜像。"
                 : "This site itself operates as ElevenWorld's live GEO testbed: zero-hydration semantic HTML prevents edge-fetcher truncation, front-loaded ADR claim boxes anchor Chunk #0, and static /llms.txt + .md mirrors serve coding & search agents directly."}
@@ -706,9 +979,9 @@
           ${this.renderGeoPreviewSection(ui)}
 
           <section class="section-block" style="border-bottom:none;padding-top:12px;">
-            <div class="agent-inspector" style="margin-top:0;">
+            <div class="agent-inspector" style="margin-top:0;" data-reveal>
               <div class="agent-toolbar">
-                <span>LIVE STATIC ENDPOINT // <a href="/llms.txt" target="_blank" style="text-decoration:underline;">/llms.txt</a> (${llmsTxt.split(/\s+/).length} words)</span>
+                <span><span class="stride-tick"></span>LIVE STATIC ENDPOINT // <a href="/llms.txt" target="_blank" class="ink-link">/llms.txt</a> (${llmsTxt.split(/\s+/).length} words)</span>
                 <div style="display:flex;gap:8px;">
                   <button type="button" id="copy-llmstxt-btn" class="action-pill-btn" onclick="window.ELEVEN_APP.copyText(window.ELEVEN_APP.buildLlmsTxt())">
                     ${isZh ? "复制 /llms.txt" : "Copy /llms.txt"}
@@ -730,10 +1003,10 @@
       const p = DATA.protocol[this.state.lang];
       const qCards = p.questions
         .map(
-          (q) => `
-          <article class="system-sheet">
+          (q, i) => `
+          <article class="system-sheet" data-reveal style="--i:${i % 2}">
             <span class="section-index">${q.num}</span>
-            <h2 style="font-family:var(--font-serif);font-size:1.26rem;font-weight:500;line-height:1.35;">${q.title}</h2>
+            <h2 class="sys-name" style="line-height:1.3;">${q.title}</h2>
             <p class="sys-desc">${q.body}</p>
           </article>
         `
@@ -742,16 +1015,16 @@
 
       return `
         <div class="shell">
-          <section class="hero-monograph" style="padding-bottom:36px;">
-            <div class="monograph-kicker">
-              <span class="kicker-left"><span class="seal-square"></span>${p.index}</span>
+          <section class="hero-monograph is-compact">
+            <div class="monograph-kicker" data-reveal>
+              <span class="kicker-left"><span class="stride-tick"></span>${p.index}</span>
               <span>JINCHENG XIE · HANGZHOU</span>
             </div>
-            <h1 class="hero-title" style="font-size:clamp(1.95rem,3.6vw,2.85rem);">${p.title}</h1>
-            <p class="hero-lede" style="margin-top:18px;">${p.intro}</p>
-            <blockquote style="margin-top:24px;padding:14px 20px;border-left:2px solid var(--accent-seal);background:var(--bg-elevated);font-family:var(--font-serif);font-size:1.12rem;">
-              “${p.creed}”
-            </blockquote>
+            <h1 class="hero-title" data-reveal="title" style="--i:1;font-size:clamp(1.95rem,1.3rem + 2.4vw,3rem);">${p.title}</h1>
+            <p class="hero-lede" data-reveal style="--i:2;margin-top:18px;">${p.intro}</p>
+            <div class="prose" data-reveal style="--i:3">
+              <blockquote style="margin:26px 0 0;">“${p.creed}”</blockquote>
+            </div>
           </section>
 
           <section class="section-block" style="border-bottom:none;">
@@ -854,7 +1127,7 @@ ${rej}
         <div class="shell">
           <div class="agent-inspector">
             <div class="agent-toolbar">
-              <span><span class="seal-square" style="margin-right:8px;"></span>${ui.agentView.banner} · ~${approxTokens} tokens</span>
+              <span><span class="stride-tick"></span>${ui.agentView.banner} · ~${approxTokens} tokens</span>
               <div style="display:flex;gap:8px;">
                 <button type="button" id="agent-copy-btn" class="action-pill-btn" onclick="window.ELEVEN_APP.copyCurrentMarkdown()">
                   ${ui.agentView.copyBtn}
@@ -880,7 +1153,9 @@ ${rej}
       }
       const toast = document.getElementById("app-toast");
       if (toast) {
-        toast.textContent = DATA.ui[this.state.lang].toastCopied;
+        toast.innerHTML = `${Brand.tile()}<span>${SPEC.escape(DATA.ui[this.state.lang].toastCopied)}</span>`;
+        toast.classList.remove("is-visible");
+        void toast.offsetWidth; // restart the stamp animation on repeated copies
         toast.classList.add("is-visible");
         clearTimeout(this._toastTimer);
         this._toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2400);
@@ -891,6 +1166,17 @@ ${rej}
       const isZh = this.state.lang === "zh";
       const footer = document.getElementById("site-footer");
       footer.innerHTML = `
+        <div class="footer-horizon" data-reveal="fade" aria-hidden="true">${Brand.horizonRule(1400, 56)}</div>
+        <div class="shell">
+          <div class="footer-brand">
+            ${Brand.wordmark("footer-wordmark")}
+            <p class="footer-motto">${
+              isZh
+                ? "一步一个脚印，把确定性交给代码，把地平线留给人。"
+                : "One stride at a time — certainty in code, the horizon for people."
+            }</p>
+          </div>
+        </div>
         <div class="shell footer-inner">
           <div>
             <span>© 2026 Jincheng Xie (ElevenWorld) · ${
@@ -918,9 +1204,14 @@ ${rej}
     openCmd() {
       this.state.cmdOpen = true;
       this.state.cmdQuery = "";
+      this.state.cmdIndex = 0;
+      this._cmdReturnFocus = document.activeElement;
       const backdrop = document.getElementById("cmd-backdrop");
       const input = document.getElementById("cmd-input");
-      if (backdrop) backdrop.classList.add("is-open");
+      if (backdrop) {
+        backdrop.classList.add("is-open");
+        backdrop.setAttribute("aria-hidden", "false");
+      }
       if (input) {
         input.value = "";
         input.placeholder = DATA.ui[this.state.lang].cmdPlaceholder;
@@ -930,14 +1221,46 @@ ${rej}
     },
 
     closeCmd() {
+      if (!this.state.cmdOpen) return;
       this.state.cmdOpen = false;
       const backdrop = document.getElementById("cmd-backdrop");
-      if (backdrop) backdrop.classList.remove("is-open");
+      if (backdrop) {
+        backdrop.classList.remove("is-open");
+        backdrop.setAttribute("aria-hidden", "true");
+      }
+      const back = this._cmdReturnFocus;
+      this._cmdReturnFocus = null;
+      if (back && typeof back.focus === "function" && document.contains(back)) back.focus({ preventScroll: true });
     },
 
     onCmdInput(val) {
       this.state.cmdQuery = val;
+      this.state.cmdIndex = 0;
       this.renderCmdList();
+    },
+
+    onCmdKey(e) {
+      const count = (this._cmdActions || []).length;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!count) return;
+        const step = e.key === "ArrowDown" ? 1 : -1;
+        this.state.cmdIndex = (this.state.cmdIndex + step + count) % count;
+        this.highlightCmd();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (count) this.execCmd(this.state.cmdIndex);
+      }
+    },
+
+    highlightCmd() {
+      const items = document.querySelectorAll("#cmd-list .cmd-item");
+      items.forEach((el, i) => {
+        const on = i === this.state.cmdIndex;
+        el.classList.toggle("is-selected", on);
+        el.setAttribute("aria-selected", on ? "true" : "false");
+        if (on) el.scrollIntoView({ block: "nearest" });
+      });
     },
 
     renderCmdList() {
@@ -979,7 +1302,7 @@ ${rej}
           run: () => this.toggleLang()
         },
         {
-          label: isZh ? "切换主题：档案暖纸 / 曜石深墨" : "Toggle Theme: Archival Paper / Carbon Ink",
+          label: isZh ? "切换主题：地平线奶白 / 碳墨深色" : "Toggle Theme: Horizon Cream / Carbon Ink",
           tag: "THEME",
           run: () => this.toggleTheme()
         }
@@ -990,17 +1313,25 @@ ${rej}
       );
 
       this._cmdActions = matched;
+      if (this.state.cmdIndex >= matched.length) this.state.cmdIndex = 0;
+      if (!matched.length) {
+        list.innerHTML = `<li class="cmd-empty" role="presentation">${
+          isZh ? "没有匹配项 —— 换个关键词再走一步" : "No matches — try another stride"
+        }</li>`;
+        return;
+      }
       list.innerHTML = matched
-        .map(
-          (it, idx) => `
-          <li>
-            <button type="button" class="cmd-item" onclick="window.ELEVEN_APP.execCmd(${idx})">
+        .map((it, idx) => {
+          const on = idx === this.state.cmdIndex;
+          return `
+          <li style="--i:${idx}" role="presentation">
+            <button type="button" class="cmd-item${on ? " is-selected" : ""}" role="option" aria-selected="${on}" onclick="window.ELEVEN_APP.execCmd(${idx})" onmousemove="if(window.ELEVEN_APP.state.cmdIndex!==${idx}){window.ELEVEN_APP.state.cmdIndex=${idx};window.ELEVEN_APP.highlightCmd();}">
               <span>${SPEC.escape(it.label)}</span>
               <span class="cmd-item-tag">${SPEC.escape(it.tag)}</span>
             </button>
           </li>
-        `
-        )
+        `;
+        })
         .join("");
     },
 

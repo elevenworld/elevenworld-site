@@ -22,14 +22,28 @@
   <meta property="og:title" content="ElevenWorld — What rules can compute, never leave for models to guess." />
   <meta property="og:description" content="Bilingual engineering monographs, rejected-path ledgers, open-source AI agent gates (rulemason, liuyao-engine), and live GEO citation experiments by Jincheng Xie." />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2318212A'/%3E%3Crect x='8' y='7' width='3' height='18' fill='%23F8F7F4'/%3E%3Crect x='5' y='10' width='3' height='3' fill='%23F8F7F4'/%3E%3Crect x='16' y='7' width='3' height='18' fill='%23F8F7F4'/%3E%3Crect x='13' y='10' width='3' height='3' fill='%23F8F7F4'/%3E%3Crect x='22' y='20' width='5' height='5' fill='%23D7471D'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/elevenworld-avatar.svg" />
+  <link rel="apple-touch-icon" href="/assets/brand/raster/elevenworld-avatar.png" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F5EE" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171918" />
+  <meta property="og:image" content="https://elevenworld.dev/assets/brand/raster/elevenworld-horizon.png" />
 
-  <!-- Editorial & Tabular Typography -->
+  <!-- Brand Typography: Outfit (display, mirrors the wordmark) · Inter (text) · JetBrains Mono (data) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@500;600&family=Noto+Serif+SC:wght@500&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="/styles/index.css" />
+  <script>
+    /* Pre-paint: apply stored theme & motion preference to avoid a flash */
+    (function () {
+      try {
+        var t = localStorage.getItem("ew_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", t);
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js-motion");
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Structured Knowledge Graph (JSON-LD for Google SEO & GEO Entity Resolution) -->
   <script type="application/ld+json">
@@ -91,19 +105,21 @@
   <footer id="site-footer" class="site-footer"></footer>
 
   <!-- Command Palette (Cmd+K / Ctrl+K) -->
-  <div id="cmd-backdrop" class="cmd-backdrop" onclick="if(event.target===this)window.ELEVEN_APP.closeCmd()">
+  <div id="cmd-backdrop" class="cmd-backdrop" aria-hidden="true" onclick="if(event.target===this)window.ELEVEN_APP.closeCmd()">
     <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command Palette">
       <div class="cmd-input-row">
-        <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--ink-muted);">⌘K</span>
-        <input id="cmd-input" class="cmd-input" type="text" autocomplete="off" placeholder="Search monographs, systems, GEO experiments..." oninput="window.ELEVEN_APP.onCmdInput(this.value)" />
+        <span id="cmd-mark" aria-hidden="true"></span>
+        <input id="cmd-input" class="cmd-input" type="text" autocomplete="off" placeholder="Search monographs, systems, GEO experiments..." oninput="window.ELEVEN_APP.onCmdInput(this.value)" onkeydown="window.ELEVEN_APP.onCmdKey(event)" role="combobox" aria-controls="cmd-list" aria-expanded="true" />
         <button type="button" id="cmd-esc-btn" class="ctrl-btn" style="height:24px;padding:0 7px;" onclick="window.ELEVEN_APP.closeCmd()">ESC</button>
       </div>
-      <ul id="cmd-list" class="cmd-list"></ul>
+      <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
+      <div class="cmd-foot" aria-hidden="true"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
     </div>
   </div>
 
   <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="/scripts/brand-mark.js"></script>
   <script src="/scripts/content.js"></script>
   <script src="/scripts/specimens.js"></script>
   <script src="/scripts/app.js"></script>
