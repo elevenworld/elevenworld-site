@@ -154,7 +154,7 @@
 
   --max-shell: 1100px;
   --max-prose: 680px;
-  --header-h: 64px;
+  --header-h: 70px;
 
   /* Shape: soft corners echo the rounded stroke terminals of the "11" */
   --radius-xs: 4px;
@@ -396,11 +396,6 @@ input:focus-visible,
   justify-content: space-between;
   gap: var(--space-4);
   height: var(--header-h);
-  transition: height var(--dur-base) var(--ease-stride);
-}
-
-.site-header.is-scrolled .header-inner {
-  height: 56px;
 }
 
 .brand-lockup {
@@ -653,7 +648,6 @@ input:focus-visible,
 @media (max-width: 480px) {
   .header-inner {
     gap: 8px;
-    height: 56px;
   }
   .brand-lockup {
     gap: 8px;
