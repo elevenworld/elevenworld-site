@@ -3,10 +3,12 @@
    Replaces bycong.com and establishes ElevenWorld's global R&D flagship.
    ========================================================================== */
 
+const ELEVEN_AUTHOR = "elevenworld";
+
 window.ELEVEN_DATA = {
   meta: {
-    author: "elevenworld",
-    handle: "elevenworld",
+    author: ELEVEN_AUTHOR,
+    handle: ELEVEN_AUTHOR,
     github: "https://github.com/elevenworld",
     location: { en: "Hangzhou · 30.27°N", zh: "杭州 · 30.27°N" },
     email: "hello@elevenworld.dev"
@@ -15,7 +17,7 @@ window.ELEVEN_DATA = {
   ui: {
     en: {
       siteTitle: "ElevenWorld — Deterministic Systems, AI Agents & GEO Research",
-      siteDesc: "ElevenWorld’s engineering decisions and experiments in open-source AI, coding agents, model evaluation and fine-tuning, SEO and GEO.",
+      siteDesc: `${ELEVEN_AUTHOR}’s engineering decisions and experiments in open-source AI, coding agents, model evaluation and fine-tuning, SEO and GEO.`,
       nav: {
         archive: "Decisions",
         systems: "Projects",
@@ -35,7 +37,7 @@ window.ELEVEN_DATA = {
       libraryIntro: "Browse the site index and facts, or open an article to see its full Markdown and JSON.",
       hero: {
         titleHtml: "If rules can calculate it,<br><em>never</em> let a model guess.",
-        identityHtml: 'I’m <span class="hero-name">ElevenWorld</span>, <span class="hero-role">a product designer</span> and <span class="hero-role">creator of AI products.</span>',
+        identityHtml: `I’m <span class="hero-name">${ELEVEN_AUTHOR}</span>, <span class="hero-role">a product designer</span> and <span class="hero-role">creator of AI products.</span>`,
         journey: "From visuals to experiences, from ideas to code, I explore how design and technology shape our lives."
       },
       heroSpecimen: {
@@ -74,7 +76,7 @@ window.ELEVEN_DATA = {
         },
         rejectedIndex: "Rejected approaches",
         rejectedHeading: "What we tested and why we ruled it out",
-        sealTitle: "RESULTS VERIFIED // ELEVENWORLD",
+        sealTitle: `RESULTS VERIFIED // ${ELEVEN_AUTHOR}`,
         sealSub: "Scripts or double-blind tests verified the key measurements and limits. Read the Markdown version at ",
         nextEssay: "Next essay →",
         prevEssay: "← Previous essay"
@@ -104,7 +106,7 @@ window.ELEVEN_DATA = {
       libraryIntro: "查看全站索引和事实清单，或选择手稿查看完整的 Markdown 与 JSON。",
       hero: {
         titleHtml: "能用规则算准的，<br><em>绝不</em>交给模型去猜。",
-        identityHtml: '我是 <span class="hero-name">ElevenWorld</span>，<span class="hero-role">产品设计师，也是 AI 产品创造者。</span>',
+        identityHtml: `我是 <span class="hero-name">${ELEVEN_AUTHOR}</span>，<span class="hero-role">产品设计师，也是 AI 产品创造者。</span>`,
         journey: "从视觉到体验，从创意到代码，探索设计、技术与人的关系。"
       },
       heroSpecimen: {
@@ -143,7 +145,7 @@ window.ELEVEN_DATA = {
         },
         rejectedIndex: "否决方案",
         rejectedHeading: "实测过但最终放弃的路径及量化原因",
-        sealTitle: "确定性复现验讫 // ELEVENWORLD 研发印章",
+        sealTitle: `确定性复现验讫 // ${ELEVEN_AUTHOR} 研发印章`,
         sealSub: "本文核心指标与边界均经脚本或双盲样本实测，原生机器镜像同步发布于 ",
         nextEssay: "下一篇手稿 →",
         prevEssay: "← 上一篇手稿"

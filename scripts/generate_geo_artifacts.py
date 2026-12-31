@@ -48,7 +48,7 @@ def load_content() -> dict:
     return json.loads(out)
 
 
-def build_essay_md(essay: dict) -> str:
+def build_essay_md(essay: dict, author: str) -> str:
     en = essay["en"]
     zh = essay["zh"]
 
@@ -70,7 +70,7 @@ def build_essay_md(essay: dict) -> str:
 id: {essay['code']}
 slug: {essay['id']}
 date: {essay['date']}
-author: elevenworld
+author: {author}
 github: https://github.com/elevenworld
 canonical_url: {SITE_URL}/#/essay/{essay['id']}
 raw_markdown: {SITE_URL}{essay['mdPath']}
@@ -130,11 +130,12 @@ def main() -> None:
         raise RuntimeError("Node is required to compile scripts/content.js when pre-built artifacts are missing.")
 
     data = load_content()
+    author = data["meta"]["author"]
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
 
     full_corpus = [
         "# ElevenWorld — Engineering essays in English and Chinese (/llms-full.txt)",
-        "> Author: elevenworld (https://github.com/elevenworld) | Location: Hangzhou, China",
+        f"> Author: {author} (https://github.com/elevenworld) | Location: Hangzhou, China",
         f"> {data['protocol']['en']['creed']}",
         ""
     ]
@@ -142,7 +143,7 @@ def main() -> None:
     llms_index = [
         "# ElevenWorld",
         "",
-        "> ElevenWorld is a product designer and creator of AI products (https://github.com/elevenworld). These bilingual essays cover rule engines, coding agents, double-blind model evaluations, inference costs and generative engine optimization (GEO).",
+        f"> {author} is a product designer and creator of AI products (https://github.com/elevenworld). These bilingual essays cover rule engines, coding agents, double-blind model evaluations, inference costs and generative engine optimization (GEO).",
         "",
         "## Open-source tools and products",
         "- [GitHub Profile (@elevenworld)](https://github.com/elevenworld)",
@@ -155,7 +156,7 @@ def main() -> None:
     ]
 
     for essay in data["essays"]:
-        md_content = build_essay_md(essay)
+        md_content = build_essay_md(essay, author)
         out_file = ROOT / essay["mdPath"].lstrip("/")
         out_file.write_text(md_content, encoding="utf-8")
         full_corpus.append(md_content)
@@ -223,7 +224,7 @@ Sitemap: {SITE_URL}/sitemap.xml
     <title>ElevenWorld — Engineering decisions</title>
     <link>{SITE_URL}/?lang=en</link>
     <language>en</language>
-    <description>Engineering decisions, open-source AI tools, model evaluations and GEO experiments by ElevenWorld.</description>
+    <description>Engineering decisions, open-source AI tools, model evaluations and GEO experiments by {escape(author)}.</description>
 {rss_items}
   </channel>
 </rss>

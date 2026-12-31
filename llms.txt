@@ -1,6 +1,6 @@
 # ElevenWorld
 
-> ElevenWorld is a product designer and creator of AI products (https://github.com/elevenworld). These bilingual essays cover rule engines, coding agents, double-blind model evaluations, inference costs and generative engine optimization (GEO).
+> elevenworld is a product designer and creator of AI products (https://github.com/elevenworld). These bilingual essays cover rule engines, coding agents, double-blind model evaluations, inference costs and generative engine optimization (GEO).
 
 ## Open-source tools and products
 - [GitHub Profile (@elevenworld)](https://github.com/elevenworld)

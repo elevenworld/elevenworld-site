@@ -82,9 +82,11 @@ for (const lang of ["zh", "en"]) {
   test(`Homepage contracts include the localized introduction (${lang})`, () => {
     const { journey } = data.ui[lang].hero;
     const identity = lang === "zh"
-      ? "我是 ElevenWorld，产品设计师，也是 AI 产品创造者。"
-      : "I’m ElevenWorld, a product designer and creator of AI products.";
+      ? "我是 elevenworld，产品设计师，也是 AI 产品创造者。"
+      : "I’m elevenworld, a product designer and creator of AI products.";
     const doc = pageDocument({ route: "home", lang });
+    assert.equal(doc.author, "elevenworld");
+    assert.match(data.ui[lang].article.sealTitle, /\/\/ elevenworld\b/);
     assert.ok(journey);
     assert.equal(doc.excerpt, `${identity}\n\n${journey}`);
     assert.ok(asMarkdown(doc).includes(doc.excerpt));
