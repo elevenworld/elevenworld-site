@@ -70,13 +70,13 @@ Check the commit's Cloudflare status in GitHub and the corresponding version in 
 1. Keep the production `DATABASE_URL` and `ADMIN_TOKEN` in the **elevenworld-site** Worker's encrypted secrets. Optional Umami injection requires both `ANALYTICS_SRC` and `ANALYTICS_WEBSITE_ID`.
 2. Before pushing, run `npm test && npm run check` and review changes to the generated editions and GEO files. Run `npx wrangler deploy --dry-run` to inspect the bundle. Reserve `npm run deploy` for a manual release from a verified checkout if automatic deployment is unavailable.
 3. Verify [health](https://elevenworld.dev/health), [Chinese](https://elevenworld.dev/?lang=zh), [English](https://elevenworld.dev/?lang=en), [Markdown](https://elevenworld.dev/posts/adr-005.md) and the [admin dashboard](https://elevenworld.dev/admin). Health reports Worker configuration without querying Neon. Open an article, then refresh the dashboard to verify database access. Send the token in the `X-Admin-Token` header.
-4. Both proxied DNS records retain the standby Render origin. Worker routes in `wrangler.jsonc` cover both names. A Cloudflare 301 rule redirects `www.elevenworld.dev` to `elevenworld.dev` with the path and query preserved. Keep standalone workers.dev URLs disabled.
+4. Cloudflare manages DNS and certificates for the Worker Custom Domains `elevenworld.dev` and `www.elevenworld.dev` declared in `wrangler.jsonc`. A Cloudflare 301 rule redirects `www` to the apex with the path and query preserved. Keep standalone workers.dev URLs disabled.
 
 ## Recovery
 
-For a bad Worker release, use the previous working Cloudflare deployment with both secret bindings. For an origin fallback, resume only the **elevenworld-site** Render service and verify its direct `/health` and dashboard first. Then remove the two Worker routes, keeping the proxied DNS records, 301 rule and Neon database intact. Confirm the apex serves both languages from Render. Reapply the routes only after fixing and verifying the Worker.
+For a bad Worker release, roll back to a known working Worker version with both secret bindings. Keep the current Custom Domains and redirect rule in place. If reverting code in Git, retain the two `custom_domain` entries. Verify both languages, the `www` redirect and the admin dashboard after recovery.
 
-The original FastAPI application remains available for local development and recovery. Render auto-deploy is disabled in `render.yaml`.
+The original FastAPI application remains available for local development. Use a separate test database or leave `DATABASE_URL` unset for local JSONL storage.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
