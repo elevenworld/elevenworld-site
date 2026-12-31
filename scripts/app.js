@@ -1179,7 +1179,7 @@ ${rej}
         </div>
         <div class="shell footer-inner">
           <div>
-            <span>© 2026 Jincheng Xie (ElevenWorld) · ${
+            <span>© 2026 elevenworld · ${
               isZh ? "确定性事实归代码，白话表达归模型" : "Deterministic facts in code; human prose in models"
             }</span>
           </div>

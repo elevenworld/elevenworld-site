@@ -70,7 +70,7 @@ def build_essay_md(essay: dict) -> str:
 id: {essay['code']}
 slug: {essay['id']}
 date: {essay['date']}
-author: Jincheng Xie (ElevenWorld)
+author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: {SITE_URL}/#/essay/{essay['id']}
 raw_markdown: {SITE_URL}{essay['mdPath']}

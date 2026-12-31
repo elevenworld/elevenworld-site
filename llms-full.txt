@@ -10,7 +10,7 @@
 id: ADR-005
 slug: adr-005
 date: 2026-12-18
-author: Jincheng Xie (ElevenWorld)
+author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-005
 raw_markdown: https://elevenworld.dev/posts/adr-005.md
@@ -118,7 +118,7 @@ Because generic AI-generated SEO articles only describe happy-path tutorials, pr
 id: ADR-004
 slug: adr-004
 date: 2026-11-26
-author: Jincheng Xie (ElevenWorld)
+author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-004
 raw_markdown: https://elevenworld.dev/posts/adr-004.md
@@ -204,7 +204,7 @@ Scrub the interactive specimen below to inspect an actual Python service handler
 id: ADR-003
 slug: adr-003
 date: 2026-10-14
-author: Jincheng Xie (ElevenWorld)
+author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-003
 raw_markdown: https://elevenworld.dev/posts/adr-003.md
@@ -290,7 +290,7 @@ After benchmarking two dedicated de-scratching models upstream, locking the orde
 id: ADR-002
 slug: adr-002
 date: 2026-09-28
-author: Jincheng Xie (ElevenWorld)
+author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-002
 raw_markdown: https://elevenworld.dev/posts/adr-002.md
@@ -400,7 +400,7 @@ A lightweight post-check verifies that the generated prose references no entity 
 id: ADR-001
 slug: adr-001
 date: 2026-09-19
-author: Jincheng Xie (ElevenWorld)
+author: elevenworld
 github: https://github.com/elevenworld
 canonical_url: https://elevenworld.dev/#/essay/adr-001
 raw_markdown: https://elevenworld.dev/posts/adr-001.md

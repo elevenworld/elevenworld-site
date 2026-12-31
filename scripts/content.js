@@ -15,7 +15,7 @@ window.ELEVEN_DATA = {
   ui: {
     en: {
       siteTitle: "ElevenWorld — Deterministic Systems, AI Agents & GEO Research",
-      siteDesc: "Technical monographs and decision ledgers by Jincheng Xie (ElevenWorld): open-source AI, coding agent gates, LLM post-training, and SEO/GEO discovery.",
+      siteDesc: "Technical monographs and decision ledgers by elevenworld: open-source AI, coding agent gates, LLM post-training, and SEO/GEO discovery.",
       nav: {
         writing: "Writing",
         systems: "Systems",
@@ -28,7 +28,7 @@ window.ELEVEN_DATA = {
       },
       cmdPlaceholder: "Jump to ADR essay, system, GEO lab, or run action...",
       hero: {
-        kickerLeft: "MONOGRAPH SERIES // JINCHENG XIE (ELEVENWORLD)",
+        kickerLeft: "MONOGRAPH SERIES // elevenworld",
         kickerRight: "ARCHIVAL EDITION · EN / 中文",
         titleHtml: "What rules can compute, <em>never</em> leave for models to guess.",
         ledeHtml: "Indie engineer building <strong>deterministic-first AI systems</strong>, open-source agent toolchains, and post-training evaluations—while running public experiments on how technical work gets discovered across <strong>SEO &amp; Generative Engines (GEO)</strong>.",
@@ -115,7 +115,7 @@ window.ELEVEN_DATA = {
       },
       cmdPlaceholder: "搜索 ADR 技术手稿、开源引擎、GEO 实验或快捷指令...",
       hero: {
-        kickerLeft: "技术专著系列 // 谢锦程 JINCHENG XIE (ELEVENWORLD)",
+        kickerLeft: "技术专著系列 // elevenworld",
         kickerRight: "双语档案版 · 中文 / EN",
         titleHtml: "能用规则算准的，<span style=\"white-space:nowrap;\"><em>绝不</em>交给模型去猜。</span>",
         ledeHtml: "独立开发者，专注构建<strong>「确定性优先」的 AI 产品与 Agent 工具链</strong>，持续探索开源模型训练评测，并以公开对照实验追踪技术内容在 <strong>SEO 与 AI 生成式搜索（GEO）</strong>中的被发现机制。",
