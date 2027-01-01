@@ -276,13 +276,19 @@ dd{color:var(--sub);font-size:13px;line-height:1.7}
 .pages{margin-top:var(--gap)}
 .pages td:first-child{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:680px){
+  .seg,.actions .seg,.actions .box,.actions .dark,.search,select{height:40px}
+  .actions .box{width:40px}
+  .legend button,footer .text-link{min-height:36px}
+  .search input{font-size:16px}
+  .search input::placeholder{font-size:13px}
   .full,.full tbody{display:block}
   .full thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
-  .full tr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 2px;padding:13px 0;border-top:1px solid var(--line)}
+  .full tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;padding:13px 0;border-top:1px solid var(--line)}
   .full td,.full td:last-child{border:0;min-width:0;text-align:left;padding:0;display:block}
-  .full td:before{display:block;content:attr(data-label);color:var(--sub);font-size:11px;margin-bottom:3px}
-  .full td:nth-child(1),.full td:nth-child(3){display:none}
-  .full td:nth-child(2){grid-column:1/-1}
+  .full td[data-label]:before{display:block;content:attr(data-label);color:var(--sub);font-size:11px;margin-bottom:3px}
+  .articles.full td:nth-child(1),.articles.full td:nth-child(3){display:none}
+  .full td:not([data-label]){grid-column:1/-1;font-size:14px;font-weight:510;white-space:normal}
+  .full .text-link{width:100%;min-height:36px;justify-content:space-between;text-align:left}
   .full td a{font-size:14px}
   .full .numeric{justify-content:flex-start}
   .table-wrap td:first-child{overflow-wrap:anywhere;white-space:normal}
@@ -298,6 +304,8 @@ dd{color:var(--sub);font-size:13px;line-height:1.7}
   .filters #sort{max-width:100%;flex:1}
 }
 @media(max-width:355px){
+  .full tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  footer{flex-wrap:wrap;gap:2px}
   .actions .seg button,.actions:lang(en) .seg button{padding:0 4px;font-size:11px}
   .actions .dark{font-size:11px}
   .filters #sort{min-width:100%}

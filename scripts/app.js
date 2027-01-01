@@ -17,6 +17,13 @@
   const ART = window.ELEVEN_ART;
   const BRAND = window.ELEVEN_BRAND;
 
+  // Keep short technical terms and measurements together without changing the plain-text title.
+  function headingMarkup(title) {
+    const phrases = /（[^（）]{1,10}）|(?:第 )?\d+ (?:[a-zA-Z-]+|[天轮次])|[A-Za-z]+-[A-Za-z]+|技术写作|按次推理|产品设计|事实契约|确定性(?:规则引擎|引擎|关卡)|大模型|双盲评测|视觉模型|长提示词|漂移|让 AI 讲话|两阶段串联|对照实验/g;
+    return SPEC.escape(title).replace(phrases, term =>
+      term.length > 15 ? term : `<span class="heading-phrase">${term}</span>`);
+  }
+
   /* ------------------------------------------------------------------------
      Brand primitives (geometry traced from assets/brand — see scripts/brand)
      ------------------------------------------------------------------------ */
@@ -717,7 +724,7 @@
           <section class="featured">
             <div class="shelf-heading page-tools">
               <h2><span class="reading-only">${zh ? "精选手稿" : "Selected essays"}</span><span class="contract-only">${zh ? "首页契约" : "Homepage contract"}</span></h2>
-              <a href="#/archive" onclick="window.ELEVEN_APP.state.filter = 'all'">${zh ? `全部 ${DATA.essays.length} 篇` : `All ${DATA.essays.length} essays`} <span aria-hidden="true">→</span></a>
+              <a href="#/archive" onclick="window.ELEVEN_APP.state.filter = 'all'">${zh ? `全部 ${DATA.essays.length} 篇` : `All ${DATA.essays.length}<span class="wide-label"> essays</span>`} <span aria-hidden="true">→</span></a>
               ${this.renderContractToggle()}
             </div>
             ${this.renderInlineContract()}
@@ -735,6 +742,8 @@
     renderHeroSpecimen(ui) {
       const lang = this.state.lang;
       const activeScen = DATA.heroScenarios.find((s) => s.id === this.state.heroScenario) || DATA.heroScenarios[0];
+      const metrics = lane => lane.metrics[lang].split(" · ")
+        .map(item => `<span>${item}</span>`).join('<span class="metric-separator">·</span>');
       const tabsHtml = DATA.heroScenarios
         .map(
           (s) =>
@@ -760,7 +769,7 @@
                     <span class="badge-status badge-rejected">${ui.heroSpecimen.lanes.naiveBadge}</span>
                   </div>
                   <pre class="pipe-code">${SPEC.escape(activeScen.naive.code[lang])}</pre>
-                  <div class="pipe-metrics">${activeScen.naive.metrics[lang]}</div>
+                  <div class="pipe-metrics">${metrics(activeScen.naive)}</div>
                 </div>
 
                 <div class="pipe-lane is-deterministic">
@@ -769,7 +778,7 @@
                     <span class="badge-status badge-verified">${ui.heroSpecimen.lanes.detBadge}</span>
                   </div>
                   <pre class="pipe-code">${SPEC.escape(activeScen.det.code[lang])}</pre>
-                  <div class="pipe-metrics">${activeScen.det.metrics[lang]}</div>
+                  <div class="pipe-metrics">${metrics(activeScen.det)}</div>
                 </div>
               </div>
             </div>
@@ -903,7 +912,7 @@
 
       if (standalone) {
         return `<section class="shell chapter-content projects">
-          ${this.renderChapterTools(`<h2>${ui.systemsSection.title}</h2>`)}
+          ${this.renderChapterTools(`<h2>${headingMarkup(ui.systemsSection.title)}</h2>`)}
           ${this.renderInlineContract()}
           <div class="reading-only">
             <p class="section-sub">${ui.systemsSection.sub}</p>
@@ -970,7 +979,8 @@
       const items = toc.map(({ id, heading }) => `<li><a href="#${id}" data-spy="${id}"
         onclick="event.preventDefault();window.ELEVEN_APP.jumpTo('${id}')">${SPEC.escape(heading)}</a></li>`).join("");
       return `<aside class="article-rail" aria-label="${ui.article.machineHeading}">
-        <a href="${href}" id="article-back-link" class="back-btn">${back}</a>
+        <a href="${href}" id="article-back-link" class="back-btn">${this.state.lang === "en" && href === "#/archive"
+          ? `<span class="wide-label">${back}</span><span class="compact-label">← ${ui.nav.archive}</span>` : back}</a>
         <nav class="rail-section" aria-label="${ui.article.tocHeading}">
           <span class="rail-heading">${ui.article.tocHeading}</span>
           <ul class="rail-toc">${items}</ul>
@@ -1097,16 +1107,17 @@
             <!-- Main Monograph Essay -->
             <article class="article-main">
               <header class="article-header">
-                <div class="article-eyebrow">
-                  <span class="adr-tag"><span class="stride-tick"></span>${essay.code}</span>
-                  <span>·</span>
-                  <span>${loc.categoryLabel}</span>
-                  <span>·</span>
-                  <time datetime="${essay.date}">${essay.date}</time>
-                  <span>·</span>
-                  <span>${essay.readTime[lang]}</span>
+                <div class="article-eyebrow decision-meta">
+                  <span class="meta-group">
+                    <span class="adr-tag"><span class="stride-tick"></span>${essay.code}</span>
+                    <span>·</span> ${loc.categoryLabel}
+                  </span>
+                  <span class="meta-group">
+                    <time datetime="${essay.date}">${essay.date}</time>
+                    <span>·</span> ${essay.readTime[lang]}
+                  </span>
                 </div>
-                <h1 class="article-h1">${loc.title}</h1>
+                <h1 class="article-h1">${headingMarkup(loc.title)}</h1>
                 <p class="article-subtitle reading-only">${loc.excerpt}</p>
               </header>
 
@@ -1168,8 +1179,8 @@
 
               <!-- Prev / Next ADR Navigation -->
               <nav class="essay-pager" aria-label="Adjacent essays">
-                <div>${prev ? `<a href="#/essay/${prev.id}" class="sys-link">${ui.article.prevEssay} (${prev.code})</a>` : ""}</div>
-                <div>${next ? `<a href="#/essay/${next.id}" class="sys-link">(${next.code}) ${ui.article.nextEssay}</a>` : ""}</div>
+                <div>${prev ? `<a href="#/essay/${prev.id}" rel="prev" class="sys-link">${ui.article.prevEssay} <span class="pager-code">(${prev.code})</span></a>` : ""}</div>
+                <div>${next ? `<a href="#/essay/${next.id}" rel="next" class="sys-link"><span class="pager-code">(${next.code})</span> ${ui.article.nextEssay}</a>` : ""}</div>
               </nav>
             </article>
           </div>
@@ -1480,6 +1491,8 @@
       }
       if (input) {
         input.value = "";
+        input.placeholder = window.matchMedia("(max-width: 600px)").matches
+          ? input.getAttribute("aria-label") : DATA.ui[this.state.lang].cmdPlaceholder;
         setTimeout(() => input.focus(), 20);
       }
       this.renderCmdList();

@@ -302,10 +302,14 @@
   function pagesPanel() {
     return `<section class="panel rank pages">
       <div class="panel-head"><h2>${t('页面浏览排行','Top pages')}</h2><span class="small">${t('全部页面 · 含文章','All pages including articles')}</span></div>
-      ${report.pages.length?`<div class="table-wrap"><table><thead><tr>
+      ${report.pages.length?`<div class="table-wrap"><table class="full"><thead><tr>
         <th>${t('页面','Page')}</th><th>${label('views')}</th><th>${t('中文','Chinese')}</th><th>${t('英文','English')}</th><th>${t('较上期','vs prior')}</th>
         </tr></thead><tbody>${report.pages.map(p=>`
-        <tr><td>${esc(pageName(p.path))}</td><td>${fmt(p.views)}</td><td>${fmt(p.zh)}</td><td>${fmt(p.en)}</td><td>${delta(p.views,p.previous)}</td></tr>`).join('')}</tbody></table></div>`:noData()}
+        <tr><td>${esc(pageName(p.path))}</td>
+          <td data-label="${t('浏览','Views')}">${fmt(p.views)}</td>
+          <td data-label="${t('中文','Chinese')}">${fmt(p.zh)}</td>
+          <td data-label="${t('英文','English')}">${fmt(p.en)}</td>
+          <td data-label="${t('较上期','vs prior')}">${delta(p.views,p.previous)}</td></tr>`).join('')}</tbody></table></div>`:noData()}
       </section>`;
   }
   function articles() {
@@ -352,8 +356,12 @@
       ${card(t('契约查看最多','Most contract views'),interest,interest&&t(`文章契约被查看 ${fmt(interest.contracts)} 次。建议检查出处和证据，方便后续引用。`,`${fmt(interest.contracts)} contract views. Check that sources and evidence are easy to reference.`))}
       </div>
       <section class="panel rank"><div class="panel-head"><h2>${t('按主题比较','Topics compared')}</h2></div>
-      ${items.length?`<div class="table-wrap"><table><thead><tr><th>${t('主题','Topic')}</th><th>${t('篇数','Articles')}</th><th>${label('opens')}</th><th>${t('较上期','vs prior')}</th><th>${label('contracts')}</th></tr></thead>
-      <tbody>${items.map(a=>`<tr><td><button class="text-link" data-topic="${esc(a.name)}">${esc(a.name)}${icon('next',15)}</button></td><td>${a.articles.length}</td><td>${fmt(a.opens)}</td><td data-label="${t('较上期','vs prior')}">${delta(a.opens,a.previous)}</td><td>${fmt(a.contracts)}</td></tr>`).join('')}</tbody></table></div>`:noData()}
+      ${items.length?`<div class="table-wrap"><table class="full"><thead><tr><th>${t('主题','Topic')}</th><th>${t('篇数','Articles')}</th><th>${label('opens')}</th><th>${t('较上期','vs prior')}</th><th>${label('contracts')}</th></tr></thead>
+      <tbody>${items.map(a=>`<tr><td><button class="text-link" data-topic="${esc(a.name)}">${esc(a.name)}${icon('next',15)}</button></td>
+        <td data-label="${t('篇数','Articles')}">${a.articles.length}</td>
+        <td data-label="${t('打开','Opens')}">${fmt(a.opens)}</td>
+        <td data-label="${t('较上期','vs prior')}">${delta(a.opens,a.previous)}</td>
+        <td data-label="${t('契约','Contracts')}">${fmt(a.contracts)}</td></tr>`).join('')}</tbody></table></div>`:noData()}
       <p class="footnote">${t('按已发布文章的主题汇总。多篇文章的主题可能有更高的总数，增长比较仅含上期有阅读的主题。点击主题查看文章。','Totals may favor topics with more articles. Growth requires opens in the previous period. Select a topic to see its articles.')}</p></section>`;
   }
   function render() {
