@@ -4,6 +4,7 @@
   --header-h: 64px;
   --print-serif: "Songti SC", STSong, "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
   --page-edge: clamp(16px, 4.5vw, 80px);
+  --card-inset: clamp(16px, 1.6vw, 24px);
   --radius-lg: 6px;
 }
 [data-theme="light"] {
@@ -46,6 +47,9 @@
 }
 .header-controls .ctrl-btn:hover {
   background: var(--bg-well);
+}
+#lang-toggle-btn {
+  min-width: 44px;
 }
 .nav-item[aria-current="page"]::after {
   width: calc(100% - 24px);
@@ -574,12 +578,18 @@ html[lang="en"] .hero-banner .hero-title {
   font-weight: 400;
   transition: transform 0.3s var(--ease-stride);
 }
+/* Keep the diagonal arrow movement inside rows without side padding. */
+.volume h3 span,
+.life-link .ledger-arrow,
+.linked-record > span {
+  margin-inline-end: 6px;
+}
 .volume:is(:hover, :focus-visible) h3 {
   color: var(--accent-ink);
 }
 .volume:is(:hover, :focus-visible) h3 span,
 :is(.ledger-link, .life-link):is(:hover, :focus-visible, :active) .ledger-arrow,
-.linked-record:is(:hover, :focus-visible, :active) span {
+.linked-record:is(:hover, :focus-visible, :active) > span {
   transform: translate(2px, -3px);
 }
 .volume:is(:hover, :focus-visible) svg {
@@ -724,7 +734,7 @@ html[lang="zh-CN"] .hero-banner .hero-title em::after {
   padding: 42px 0;
 }
 [data-edition="landscape"] .system-sheet {
-  padding: 22px clamp(16px, 1.6vw, 24px);
+  padding: 22px var(--card-inset);
   border: 0;
   border-radius: 0;
   border-top: 1px solid var(--rule-hairline);
@@ -1103,16 +1113,11 @@ html[lang="zh-CN"] .hero-banner .hero-title em::after {
   grid-template-columns: 1fr 5.15fr 1fr 1.6fr 28px;
   align-items: center;
   gap: clamp(16px, 2.45vw, 40px);
-  padding: 29px 0;
-  transition:
-    background 0.26s,
-    box-shadow 0.26s;
+  padding: 29px var(--card-inset);
+  transition: background-color 0.26s;
 }
 .ledger-link:is(:hover, :focus-visible, :active) {
-  background: var(--accent-softer);
-  box-shadow:
-    12px 0 var(--accent-softer),
-    -12px 0 var(--accent-softer);
+  background-color: var(--accent-softer);
 }
 :is(.ledger-link, .life-link):is(:hover, :focus-visible, :active) :is(h2, .entry-title, .ledger-arrow) {
   color: var(--accent-ink);
@@ -1147,6 +1152,7 @@ html[lang="zh-CN"] .hero-banner .hero-title em::after {
 .folio-title h2 {
   font: 620 clamp(20px, 1.95vw, 26px)/1.28 var(--font-sans);
   letter-spacing: -0.025em;
+  text-wrap: balance;
   transition: color 0.2s;
 }
 .folio-title p {
@@ -1292,6 +1298,7 @@ html:not([data-contract]) .contract-only,
 }
 .rail-toc a {
   font: 400 13px/1.66 var(--font-sans);
+  text-wrap: balance;
 }
 .article-eyebrow {
   font-size: 13px;
@@ -1463,7 +1470,7 @@ html[lang="zh-CN"] .article-h1 {
   .ledger-link {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
-    padding: 18px 0;
+    padding-block: 18px;
   }
   .ledger-arrow {
     display: none;
@@ -1664,7 +1671,7 @@ html[lang="zh-CN"] .article-h1 {
   gap: 10px;
   align-items: baseline;
   text-align: left;
-  padding: 15px 12px;
+  padding: 15px 16px;
   font: 500 14px/1.45 var(--font-sans);
   border-radius: 4px;
   transition:
@@ -1789,7 +1796,7 @@ html[lang="en"] .measurement .folio-result strong.pending {
   color: var(--accent-ink);
   flex: none;
 }
-.linked-record span {
+.linked-record > span {
   margin-left: auto;
   transition: transform .3s var(--ease-stride);
 }
@@ -1917,7 +1924,7 @@ html[lang="en"] .measurement .folio-result strong.pending {
     display: block;
     font-size: 13px;
     background: var(--bg-well);
-    padding: 10px;
+    padding: 10px 12px;
   }
   .bench-list small {
     display: block;
@@ -1952,7 +1959,6 @@ html[lang="en"] .measurement .folio-result strong.pending {
   }
   .bench-list :is(a, button) {
     font-size: 12px;
-    padding: 7px 9px;
   }
   .scope {
     padding: 16px;
@@ -1983,7 +1989,7 @@ html[lang="en"] .measurement .folio-result strong.pending {
   }
   .scope .spec-tab {
     font-size: 11px;
-    padding: 7px 5px;
+    padding: 7px 10px;
   }
   .bench-label {
     font-size: 11px;
