@@ -1424,6 +1424,7 @@
     renderFooter() {
       const isZh = this.state.lang === "zh";
       const footer = document.getElementById("site-footer");
+      const repoFiles = "https://github.com/elevenworld/elevenworld-site/blob/main";
       footer.innerHTML = `
         <div class="footer-horizon"${this.state.route === "home" ? ' data-reveal="fade"' : ""} aria-hidden="true">${Brand.horizonRule(1400, 56)}</div>
         <div class="shell">
@@ -1451,6 +1452,11 @@
             <a href="/sitemap.xml" target="_blank">Sitemap</a>
           </div>
         </div>
+        <nav class="shell footer-rights" aria-label="${isZh ? "授权与来源" : "Licensing and credits"}">
+          <a href="${repoFiles}/LICENSE" target="_blank" rel="noopener noreferrer">${isZh ? "代码采用 MIT 许可" : "Code licensed under MIT"}</a>
+          <a href="${repoFiles}/CONTENT-LICENSE.md" target="_blank" rel="noopener noreferrer">${isZh ? "原创内容与品牌保留所有权利" : "All rights reserved for original content and branding"}</a>
+          <a href="${repoFiles}/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">${isZh ? "第三方来源" : "Third-party credits"}</a>
+        </nav>
       `;
     },
 

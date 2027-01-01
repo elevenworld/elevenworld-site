@@ -6,6 +6,12 @@ Flagship bilingual (`EN` / `中文`) technical monograph site and GEO discovery 
 >
 > **能用规则算准的，绝不交给模型去猜。结论由确定性程序算定，AI 只负责讲人话。**
 
+## License · 授权说明
+
+The [MIT License](LICENSE) covers the original site code and its technical documentation. You can reuse the code, including commercially, with the required notices. **elevenworld reserves all rights to its [original content and branding](CONTENT-LICENSE.md)**, including works embedded in scripts or exported for AI tools. [Third-party materials](ATTRIBUTION.md) retain their own terms.
+
+本站原创代码及配套技术文档采用 [MIT 许可证](LICENSE)，保留版权和许可声明即可复用，包括商用。**elevenworld 对[原创内容与品牌](CONTENT-LICENSE.md)保留所有权利**，包括嵌入脚本或导出给 AI 工具的作品。引用的文章、馆藏图像、字体与依赖请参阅[第三方来源说明](ATTRIBUTION.md)。
+
 ---
 
 ## Architecture Highlights

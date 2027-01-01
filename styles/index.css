@@ -1972,6 +1972,7 @@ html[lang="zh-CN"] .prose h2 {
 
 .footer-motto {
   max-width: 38ch;
+  text-wrap: balance;
   font-family: var(--font-display);
   font-size: 1rem;
   line-height: 1.5;
@@ -1995,9 +1996,33 @@ html[lang="zh-CN"] .prose h2 {
   gap: 18px;
 }
 
+.footer-rights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 16px;
+  font: 400 0.8125rem/1.65 var(--font-sans);
+  color: var(--ink-secondary);
+}
+
+.footer-rights a {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-hairline);
+  text-underline-offset: 0.25em;
+}
+
+.footer-rights a:is(:hover, :focus-visible) {
+  text-decoration-color: var(--accent);
+}
+
 @media (max-width: 640px) {
   .footer-motto {
     text-align: left;
+  }
+
+  .footer-rights {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
