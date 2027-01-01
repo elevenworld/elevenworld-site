@@ -305,8 +305,14 @@
       const scale = window.innerWidth > 768 ? 1.65 : Math.min(1.65, Math.max(1, Math.ceil(density * 4) / 4));
       if (ranges[0].width < 1200 * scale) drawRange(scale, ranges);
     }
-    fit();
-    terrain.prepend(...ranges);
+    // A restored banner already owns both canvases. ResizeObserver checks
+    // whether the viewport grew while away, before the next paint.
+    if (terrain.firstElementChild !== ranges[0]) {
+      fit();
+      terrain.prepend(...ranges);
+    } else if (!window.ResizeObserver) {
+      fit();
+    }
     if (window.ResizeObserver && ranges[0].width < 1980) {
       const observer = new ResizeObserver(fit);
       observer.observe(terrain);

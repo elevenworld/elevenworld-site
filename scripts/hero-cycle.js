@@ -2,6 +2,7 @@
 (function () {
   const cycle = 36;
   const halfDay = cycle / 2;
+  const skyTracks = new WeakMap();
   let stridePaths;
   let elapsed;
   let userPaused = false;
@@ -279,8 +280,12 @@
         : ["Pause landscape and cover animations", "Resume landscape and cover animations"];
     elapsed ??= theme === "dark" ? 24 : 5;
     svg.pauseAnimations();
-    animateMark(svg);
-    const tracks = animateSky(banner);
+    let tracks = skyTracks.get(banner);
+    if (!tracks) {
+      animateMark(svg);
+      tracks = animateSky(banner);
+      skyTracks.set(banner, tracks);
+    }
     const clock = tracks[0];
     tracks.forEach((animation) => animation.pause());
     let visible = true,
@@ -371,10 +376,13 @@
       if (playing) readClock();
       clearInterval(timer);
       observer?.disconnect();
+      observer?.takeRecords();
       releaseRange?.();
       document.removeEventListener("visibilitychange", sync);
+      banner.classList.remove("moving");
+      posters.forEach(poster => poster.classList.remove("moving"));
+      svg.pauseAnimations();
       tracks.forEach((animation) => animation.cancel());
-      svg.querySelectorAll("animate, animateMotion, animateTransform").forEach((node) => node.remove());
     };
   }
 

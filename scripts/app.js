@@ -358,7 +358,8 @@
        ====================================================================== */
 
     afterRender() {
-      this.syncThumbs();
+      // The homepage tabs are below the artwork. Measure them on reveal.
+      if (this.state.route !== "home") this.syncThumbs();
       this.setupHeroCycle();
       this.loadIndex();
       this.setupReveals();
@@ -395,6 +396,7 @@
     async reveal(el) {
       if (el.dataset.print) await CHAPTER_ART.paint(el);
       if (!el.isConnected) return;
+      if (el.id === "hero-specimen") this.syncThumbs(false);
       if (el.dataset.ink) this._seenInk.add(el.dataset.ink);
       el.classList.add("is-in");
     },
@@ -415,6 +417,7 @@
         });
       }
       const vh = window.innerHeight;
+      const instant = [];
       nodes.forEach((el) => {
         if (el.dataset.print) {
           if (this._seenInk.has(el.dataset.ink) || !motion) el.removeAttribute("data-ink");
@@ -428,12 +431,21 @@
         }
         // Keep visible homepage content still when returning or changing language.
         if (this._booted && el.getBoundingClientRect().top < vh) {
-          el.classList.add("is-instant", "is-in");
-          requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("is-instant")));
+          instant.push(el);
           return;
         }
         this._io.observe(el);
       });
+      // Finish all geometry reads before changing the visible cards' styles.
+      if (instant.length) {
+        for (const el of instant) {
+          el.classList.add("is-instant");
+          this.reveal(el);
+        }
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          for (const el of instant) el.classList.remove("is-instant");
+        }));
+      }
     },
 
     /** Sliding thumbs for every [data-seg] control; animates from the last known position. */
@@ -597,7 +609,7 @@
           break;
         }
         default:
-          main.innerHTML = this.renderHomeView(ui);
+          this.renderHomeView(main, ui);
       }
 
       document.title = title ? title + " · elevenworld" : ui.siteTitle;
@@ -703,7 +715,9 @@
       </div>`;
     },
 
-    renderHomeView(ui) {
+    // Keep one edition's expensive SVG trees. The contract and interactive
+    // sections below them are rendered from current state on every visit.
+    createHomeArt(ui) {
       const { lang } = this.state;
       const zh = lang === "zh";
       const volumes = DATA.essays.slice(0, 3).map((essay, i) => `
@@ -717,7 +731,8 @@
             <p>${essay.question[lang]}</p>
           </div>
         </a>`).join("");
-      return `
+      const art = document.createElement("template");
+      art.innerHTML = `
         <section class="hero-banner">
           <div class="hero-sky" aria-hidden="true">
             <div class="sky-horizon"></div>
@@ -743,6 +758,18 @@
             </div>
           </div>
         </section>
+        <div class="volumes reading-only">${volumes}</div>`;
+      const [banner, covers] = art.content.children;
+      return { lang, banner, covers };
+    },
+
+    renderHomeView(main, ui) {
+      const { lang } = this.state;
+      const zh = lang === "zh";
+      if (this._homeArt?.lang !== lang) this._homeArt = this.createHomeArt(ui);
+      const { banner, covers } = this._homeArt;
+      for (const el of covers.children) el.classList.remove("is-in", "is-instant");
+      main.innerHTML = `
         <div class="shell">
           <section class="featured">
             <div class="shelf-heading page-tools">
@@ -751,7 +778,6 @@
               ${this.renderContractToggle()}
             </div>
             ${this.renderInlineContract()}
-            <div class="volumes reading-only">${volumes}</div>
           </section>
           <div class="reading-only">
             ${this.renderHeroSpecimen(ui)}
@@ -760,6 +786,8 @@
           </div>
         </div>
       `;
+      main.prepend(banner);
+      main.querySelector(".featured").append(covers);
     },
 
     renderHeroSpecimen(ui) {
@@ -1651,5 +1679,7 @@
   };
 
   window.ELEVEN_APP = App;
-  document.addEventListener("DOMContentLoaded", () => App.init());
+  // This classic script follows the complete shell and all its dependencies.
+  // Don't wait for analytics scripts injected at the end of the response.
+  App.init();
 })();
