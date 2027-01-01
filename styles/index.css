@@ -1036,12 +1036,6 @@ html[lang="zh-CN"] .section-title {
     box-shadow var(--dur-slow) var(--ease-stride);
 }
 
-[data-edition="landscape"] .system-sheet:hover {
-  border-color: var(--rule-strong);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift), inset 0 1px 0 var(--specular-top);
-}
-
 .sys-top {
   display: flex;
   align-items: baseline;

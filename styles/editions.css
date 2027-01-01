@@ -724,7 +724,7 @@ html[lang="zh-CN"] .hero-banner .hero-title em::after {
   padding: 42px 0;
 }
 [data-edition="landscape"] .system-sheet {
-  padding: 22px 0;
+  padding: 22px clamp(16px, 1.6vw, 24px);
   border: 0;
   border-radius: 0;
   border-top: 1px solid var(--rule-hairline);
@@ -734,11 +734,14 @@ html[lang="zh-CN"] .hero-banner .hero-title em::after {
 [data-edition="landscape"] .systems-grid {
   column-gap: 42px;
 }
-[data-edition="landscape"] .system-sheet:hover {
-  transform: none;
+[data-edition="landscape"] .system-sheet:is(:hover, :focus-within) {
   border-color: var(--ink-primary);
+  background-color: var(--bg-elevated);
+  box-shadow: var(--shadow-subtle);
 }
 [data-edition="landscape"] .sys-top {
+  flex-wrap: wrap;
+  row-gap: 4px;
   border: none;
   padding: 0;
 }
