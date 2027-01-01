@@ -60,6 +60,7 @@ window.ELEVEN_DATA.life = {
       id: "stroke", topic: "brush", slug: "lanting",
       plate: {
         path: "/assets/life/TB-1351_E0110738.jpg",
+        preview: "/assets/life/TB-1351_E0110738-detail.webp",
         zh: "《兰亭十三跋》局部，右起第二、三列「人」「往」下的重文符号。",
         en: "Detail from the Thirteen Colophons on the Lanting. The marks below 人 and 往 in the second and third columns from the right indicate repetition."
       },

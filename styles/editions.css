@@ -1,3 +1,11 @@
+/* Match Inter's headline width while the variable font is in transit. */
+@font-face {
+  font-family: "Inter Heading Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold");
+  font-weight: 680;
+  size-adjust: 107%;
+}
+
 /* Shared masthead and editorial scale */
 :root {
   --max-shell: 1280px;
@@ -356,7 +364,7 @@ html[lang="en"] .hero-banner .hero-title {
     animation: mist 9s ease-in-out infinite alternate;
   }
   .hero-banner:not(.moving) :is(.terrain, .atmosphere *, .terrain *),
-  .volumes:not(.moving) .poster * {
+  .volumes .poster:not(.moving) * {
     animation-play-state: paused;
   }
 }
@@ -1026,7 +1034,7 @@ html[lang="zh-CN"] .hero-banner .hero-title em::after {
 .chapter-tools .contract-toggle {
   flex: none;
 }
-.chapter-content .section-sub, .protocol-intro {
+.chapter-content .section-sub {
   font: 400 15px/1.8 var(--font-sans);
   color: var(--ink-secondary);
   margin-block: 24px;
@@ -1097,7 +1105,7 @@ html[lang="zh-CN"] .hero-banner .hero-title em::after {
     min-height: 40px;
   }
   .chapter-content .bench-board { margin-top: 16px; }
-  .chapter-content .section-sub, .protocol-intro { font-size: 14px; margin-block: 18px; }
+  .chapter-content .section-sub { font-size: 14px; margin-block: 18px; }
 }
 @media (max-width: 720px) {
   .chapter-content .filter-strip {
@@ -1390,6 +1398,9 @@ html[lang="zh-CN"] .article-h1 {
   font: 680 clamp(30px, 3.5vw, 50px)/1.22 var(--font-sans);
   letter-spacing: -0.035em;
   text-wrap: pretty;
+}
+html[lang="en"] .article-h1 {
+  font-family: "Inter", "Inter Heading Fallback", var(--font-sans);
 }
 .article-header {
   margin-bottom: 0;
@@ -2357,14 +2368,11 @@ html[lang="en"] .measurement .folio-result strong.pending {
   aspect-ratio: 2 / 1;
   cursor: zoom-in;
 }
-/* Frame the two repetition marks. The link opens the complete ColBase leaf. */
+/* The preview is the original 1200 × 600 crop at (1800, 384). */
 .entry-plate img {
-  position: absolute;
-  width: 250%;
-  max-width: none;
+  display: block;
+  width: 100%;
   height: auto;
-  top: -64%;
-  right: 0;
 }
 .entry-plate figcaption, .entry-sources {
   color: var(--ink-secondary);

@@ -260,14 +260,15 @@
   }
 
   function mount(banner, lang, theme, reduced) {
-    window.ELEVEN_ART.mountRange(banner);
+    const releaseRange = window.ELEVEN_ART.mountRange(banner);
     const svg = banner.querySelector(".ew-mark");
-    if (!svg.pauseAnimations || !banner.animate) return;
+    if (!svg.pauseAnimations || !banner.animate) return releaseRange;
     const toggle = banner.querySelector(".stride-toggle");
     const trail = banner.querySelector(".trail");
     const slider = trail.querySelector("input");
     const segment = trail.querySelector(".segment");
-    const covers = document.querySelector(".volumes");
+    const posters = document.querySelectorAll(".volumes .poster");
+    const visiblePosters = new Set(window.IntersectionObserver ? [] : posters);
     const phases =
       lang === "zh"
         ? ["日出", "白昼", "日落", "月升", "星夜", "黎明"]
@@ -283,7 +284,6 @@
     const clock = tracks[0];
     tracks.forEach((animation) => animation.pause());
     let visible = true,
-      coversVisible = true,
       playing = false,
       dragging = false;
     let timer;
@@ -311,7 +311,7 @@
       const enabled = !document.hidden && !userPaused && !reduced;
       const play = enabled && visible && !dragging;
       banner.classList.toggle("moving", play);
-      covers.classList.toggle("moving", enabled && coversVisible);
+      posters.forEach(poster => poster.classList.toggle("moving", enabled && visiblePosters.has(poster)));
       if (play !== playing) {
         playing = play;
         if (play) {
@@ -358,18 +358,20 @@
       new IntersectionObserver((entries) => {
         for (const entry of entries) {
           if (entry.target === banner) visible = entry.isIntersecting;
-          else coversVisible = entry.isIntersecting;
+          else if (entry.isIntersecting) visiblePosters.add(entry.target);
+          else visiblePosters.delete(entry.target);
         }
         sync();
       });
     observer?.observe(banner);
-    observer?.observe(covers);
+    posters.forEach(poster => observer?.observe(poster));
     document.addEventListener("visibilitychange", sync);
     sync();
     return () => {
       if (playing) readClock();
       clearInterval(timer);
       observer?.disconnect();
+      releaseRange?.();
       document.removeEventListener("visibilitychange", sync);
       tracks.forEach((animation) => animation.cancel());
       svg.querySelectorAll("animate, animateMotion, animateTransform").forEach((node) => node.remove());

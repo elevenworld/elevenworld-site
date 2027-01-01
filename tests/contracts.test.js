@@ -174,6 +174,10 @@ for (const lang of ["zh", "en"]) {
       assert.equal(doc.textLanguage, lang);
       for (const other of notes.filter(n => n !== note)) assert.ok(!md.includes(other[lang].title));
       for (const source of note.sources) assert.ok(md.includes(source[lang]));
+      if (note.plate) {
+        assert.ok(md.includes(note.plate.path));
+        assert.ok(!md.includes(note.plate.preview));
+      }
       if (note[lang].sections) {
         assert.equal(doc.excerpt, undefined);
         assert.equal(doc.sections.length, note[lang].sections.length + 1);
@@ -197,7 +201,10 @@ for (const lang of ["zh", "en"]) {
     assert.equal(page("archive", "geo").sections.length, data.essays.filter(e => e.category === "geo").length);
     for (const system of data.systems) assert.ok(asMarkdown(page("systems")).includes(system.desc[lang]));
     for (const g of data.geoExperiments) assert.ok(asMarkdown(page("geo")).includes(g.hypothesis[lang]));
-    for (const q of data.protocol[lang].questions) assert.ok(asMarkdown(page("manifesto")).includes(q.body));
+    const protocol = data.protocol[lang];
+    const manifesto = page("manifesto");
+    assert.equal(manifesto.excerpt, [data.ui[lang].intros.manifesto, protocol.title, "> " + protocol.creed].join("\n\n"));
+    for (const q of protocol.questions) assert.ok(asMarkdown(manifesto).includes(q.body));
     for (const demo of data.heroScenarios) assert.ok(asMarkdown(page("home")).includes(demo.det.code[lang]));
   });
 }

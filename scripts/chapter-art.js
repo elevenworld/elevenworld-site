@@ -1,7 +1,5 @@
 // The five plates share one horizon. All coordinates are in print units (2 px each).
 (function () {
-  const prints = new Map();
-
   function draw(canvas, subject) {
     const g = canvas.getContext("2d");
     g.scale(2, 2);
@@ -265,18 +263,70 @@
     g.putImageData(pixels,0,0);
   }
 
-  function mount() {
-    document.querySelectorAll("canvas[data-print]").forEach(canvas => {
-      const key = canvas.dataset.print;
-      if (!prints.has(key)) {
-        const buffer = canvas.cloneNode(false);
-        draw(buffer, key);
-        prints.set(key, buffer);
+  // The page and its drawing worker use the same seeded paths and paper grain.
+  if (typeof document === "undefined") {
+    self.onmessage = ({data: {key, width, height}}) => {
+      const buffer = new OffscreenCanvas(width, height);
+      draw(buffer, key);
+      const bitmap = buffer.transferToImageBitmap();
+      self.postMessage({key, bitmap}, [bitmap]);
+    };
+    return;
+  }
+
+  const script = document.currentScript.src;
+  const prints = new Map();
+  const pending = new Map();
+  let worker;
+  let canOffload = !!(window.Worker && window.OffscreenCanvas?.prototype.transferToImageBitmap);
+
+  function stopWorker() {
+    worker?.terminate();
+    worker = null;
+    canOffload = false;
+    for (const resolve of pending.values()) resolve(null);
+    pending.clear();
+  }
+
+  function requestPrint(key, width, height) {
+    return new Promise(resolve => {
+      pending.set(key, resolve);
+      try {
+        if (!worker) {
+          worker = new Worker(script);
+          worker.onmessage = ({data}) => {
+            pending.get(data.key)(data.bitmap);
+            pending.delete(data.key);
+          };
+          worker.onerror = worker.onmessageerror = stopWorker;
+        }
+        worker.postMessage({key, width, height});
+      } catch {
+        stopWorker();
       }
-      canvas.getContext("2d").drawImage(prints.get(key), 0, 0);
-      canvas.removeAttribute("data-print");
     });
   }
 
-  window.ELEVEN_CHAPTER_ART = { mount };
+  async function makePrint(canvas, key) {
+    if (canOffload) {
+      const bitmap = await requestPrint(key, canvas.width, canvas.height);
+      if (bitmap) return bitmap;
+    }
+    // Older browsers can paint the text first, then draw one plate per task.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const buffer = canvas.cloneNode(false);
+    draw(buffer, key);
+    return buffer;
+  }
+
+  async function paint(canvas) {
+    const key = canvas.dataset.print;
+    if (!prints.has(key)) prints.set(key, makePrint(canvas, key));
+    const source = await prints.get(key);
+    if (!canvas.isConnected || canvas.dataset.print !== key) return;
+    canvas.getContext("2d").drawImage(source, 0, 0);
+    canvas.removeAttribute("data-print");
+  }
+
+  window.ELEVEN_CHAPTER_ART = { paint };
 })();

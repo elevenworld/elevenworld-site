@@ -17,6 +17,25 @@
   const ART = window.ELEVEN_ART;
   const BRAND = window.ELEVEN_BRAND;
 
+  // Request only the published display glyphs. Article bodies still have the
+  // full serif fallback on devices without Songti. Never include reader input.
+  function loadChineseFonts() {
+    if (document.getElementById("noto-display")) return;
+    const zh = DATA.ui.zh;
+    const labels = [zh.motto, zh.article.rejectedHeading, ...DATA.protocol.zh.questions.map(q => q.title)];
+    const glyphs = [...new Set(labels.join("").replace(/[\x00-\x7f]/g, ""))].join("");
+    for (const [id, family] of [
+      ["noto-display", "Noto+Sans+SC:wght@500;600&text=" + encodeURIComponent(glyphs)],
+      ["noto-serif", "Noto+Serif+SC:wght@500"]
+    ]) {
+      const link = document.createElement("link");
+      link.id = id;
+      link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?family=" + family + "&display=swap";
+      document.head.append(link);
+    }
+  }
+
   // Keep short technical terms and measurements together without changing the plain-text title.
   function headingMarkup(title) {
     const phrases = /（[^（）]{1,10}）|(?:第 )?\d+ (?:[a-zA-Z-]+|[天轮次])|[A-Za-z]+-[A-Za-z]+|技术写作|按次推理|产品设计|事实契约|确定性(?:规则引擎|引擎|关卡)|大模型|双盲评测|视觉模型|长提示词|漂移|让 AI 讲话|两阶段串联|对照实验/g;
@@ -182,6 +201,7 @@
 
     applyLangAttributes() {
       const isZh = this.state.lang === "zh";
+      if (isZh) loadChineseFonts();
       const ui = DATA.ui[this.state.lang];
       document.documentElement.setAttribute("lang", isZh ? "zh-CN" : "en");
       document.querySelector(".skip-link").textContent = ui.skip;
@@ -340,7 +360,6 @@
     afterRender() {
       this.syncThumbs();
       this.setupHeroCycle();
-      CHAPTER_ART.mount();
       this.loadIndex();
       this.setupReveals();
       this.updateScrollState();
@@ -373,34 +392,38 @@
         : null;
     },
 
-    // Each chapter header and Life Notes print gets one wash per page load.
+    async reveal(el) {
+      if (el.dataset.print) await CHAPTER_ART.paint(el);
+      if (!el.isConnected) return;
+      if (el.dataset.ink) this._seenInk.add(el.dataset.ink);
+      el.classList.add("is-in");
+    },
+
+    // Start each wash only once, when the corresponding print is ready.
     setupReveals() {
       this._io?.disconnect();
-      const nodes = document.querySelectorAll(":is([data-reveal], [data-ink]):not(.is-in)");
+      const nodes = document.querySelectorAll(":is([data-reveal], [data-print]):not(.is-in)");
       if (!nodes.length) return;
-      if (!document.documentElement.classList.contains("js-motion") || !("IntersectionObserver" in window)) {
-        nodes.forEach(el => {
-          if (el.dataset.ink) this._seenInk.add(el.dataset.ink);
-          el.removeAttribute("data-ink");
-          el.classList.add("is-in");
-        });
-        return;
-      }
-      if (!this._io) {
+      const motion = document.documentElement.classList.contains("js-motion");
+      if (!this._io && window.IntersectionObserver) {
         this._io = new IntersectionObserver(entries => {
           for (const { target, isIntersecting } of entries) {
             if (!isIntersecting || !target.isConnected) continue;
-            if (target.dataset.ink) this._seenInk.add(target.dataset.ink);
-            target.classList.add("is-in");
             this._io.unobserve(target);
+            this.reveal(target);
           }
         });
       }
       const vh = window.innerHeight;
       nodes.forEach((el) => {
-        if (el.dataset.ink) {
-          if (this._seenInk.has(el.dataset.ink)) el.removeAttribute("data-ink");
-          else this._io.observe(el);
+        if (el.dataset.print) {
+          if (this._seenInk.has(el.dataset.ink) || !motion) el.removeAttribute("data-ink");
+          if (this._io && el.closest(".life-entry")) this._io.observe(el);
+          else this.reveal(el);
+          return;
+        }
+        if (!motion || !this._io) {
+          this.reveal(el);
           return;
         }
         // Keep visible homepage content still when returning or changing language.
@@ -863,10 +886,7 @@
       const sec = document.querySelector(".chapter-content");
       const ui = DATA.ui[this.state.lang];
       sec.outerHTML = life ? this.renderLifeView(ui) : this.renderWritingSection(ui);
-      if (life) {
-        CHAPTER_ART.mount();
-        this.setupReveals();
-      }
+      if (life) this.setupReveals();
       this.observeContractTools();
       this.syncThumbs();
       const chip = document.getElementById(`filter-${f}`);
@@ -1011,7 +1031,8 @@
       const plate = note.plate;
       const figure = plate ? `<figure class="entry-plate">
         <a href="${plate.path}" target="_blank" rel="noopener" aria-label="${zh ? "查看整页墨迹" : "View full manuscript page"}">
-          <img src="${plate.path}" alt="${SPEC.escape(plate[lang])}" width="3000" height="2039">
+          <img src="${plate.preview}" alt="${SPEC.escape(plate[lang])}" width="1200" height="600"
+            loading="${this.state.mode === "agent" ? "lazy" : "eager"}" decoding="async">
         </a>
         <figcaption>${SPEC.escape(plate[lang])} ${zh ? "点击图片查看整页 ↗" : "Open the image for the full page ↗"}</figcaption>
       </figure>` : "";
@@ -1300,7 +1321,6 @@
         <div class="reading-only">
           <div class="prose"><blockquote>“${p.creed}”</blockquote></div>
           <div class="systems-grid">${qCards}</div>
-          <p class="protocol-intro">${p.intro}</p>
         </div>
       </section>`;
     },
@@ -1441,11 +1461,7 @@
         <div class="shell">
           <div class="footer-brand">
             ${Brand.wordmark("footer-wordmark")}
-            <p class="footer-motto">${
-              isZh
-                ? "一步一个脚印，把确定性交给代码，把地平线留给人。"
-                : "One step at a time. Leave certainty to code and the horizon to people."
-            }</p>
+            <p class="footer-motto">${DATA.ui[this.state.lang].motto}</p>
           </div>
         </div>
         <div class="shell footer-inner">

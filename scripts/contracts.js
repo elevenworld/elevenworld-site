@@ -63,7 +63,7 @@
         return { ...page, title: ui.nav.systems, excerpt: [ui.intros.systems, ui.systemsSection.title, ui.systemsSection.sub].join("\n\n"), sections: DATA.systems.map(system) };
       case "manifesto": {
         const p = DATA.protocol[lang];
-        return { ...page, title: ui.nav.manifesto, excerpt: [ui.intros.manifesto, p.title, "> " + p.creed, p.intro].join("\n\n"),
+        return { ...page, title: ui.nav.manifesto, excerpt: [ui.intros.manifesto, p.title, "> " + p.creed].join("\n\n"),
           sections: p.questions.map(q => ({ heading: q.num, body: q.title + "\n\n" + q.body })) };
       }
       case "geo": {

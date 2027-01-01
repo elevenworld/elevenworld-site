@@ -4,14 +4,12 @@
   function rng(n) {
     return () => (n = (n * 16807) % 2147483647) / 2147483647;
   }
-  function drawRange() {
+  function drawRange(scale, [canvas, dark]) {
     const W = 1200,
       H = 420,
-      scale = 1.65,
       water = 326;
-    const canvas = document.createElement("canvas");
-    canvas.width = W * scale;
-    canvas.height = H * scale;
+    canvas.width = Math.round(W * scale);
+    canvas.height = Math.round(H * scale);
     const g = canvas.getContext("2d");
     g.scale(scale, scale);
     const rand = rng(210273);
@@ -276,7 +274,6 @@
         p[j + 2] += grain;
       }
     g.putImageData(data, 0, 0);
-    const dark = document.createElement("canvas");
     dark.width = canvas.width;
     dark.height = canvas.height;
     for (let j = 0; j < p.length; j += 4)
@@ -295,13 +292,26 @@
         p[j + 2] = 22 + q * 92 + glint;
       }
     dark.getContext("2d").putImageData(data, 0, 0);
-    return [canvas, dark];
   }
 
   let ranges;
   function mountRange(banner) {
-    ranges ??= drawRange();
-    banner.querySelector(".terrain").prepend(...ranges);
+    const terrain = banner.querySelector(".terrain");
+    ranges ??= [document.createElement("canvas"), document.createElement("canvas")];
+    // Size to the actual painted strip (wider than the phone) and keep the
+    // same two animated nodes when rotating to a larger viewport.
+    function fit() {
+      const density = Math.max(terrain.offsetWidth / 1200, terrain.offsetHeight / 420) * window.devicePixelRatio;
+      const scale = window.innerWidth > 768 ? 1.65 : Math.min(1.65, Math.max(1, Math.ceil(density * 4) / 4));
+      if (ranges[0].width < 1200 * scale) drawRange(scale, ranges);
+    }
+    fit();
+    terrain.prepend(...ranges);
+    if (window.ResizeObserver && ranges[0].width < 1980) {
+      const observer = new ResizeObserver(fit);
+      observer.observe(terrain);
+      return () => observer.disconnect();
+    }
   }
 
   function panorama() {

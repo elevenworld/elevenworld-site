@@ -1,6 +1,5 @@
 /* ==========================================================================
    elevenworld — Bilingual Technical Monograph Repository (EN / zh-CN)
-   Replaces bycong.com and establishes elevenworld's global R&D flagship.
    ========================================================================== */
 
 const ELEVEN_AUTHOR = "elevenworld";
@@ -22,6 +21,7 @@ window.ELEVEN_DATA = {
       indexTitle: "elevenworld LLM Index",
       corpusTitle: "elevenworld engineering essays in English and Chinese",
       feedTitle: "elevenworld engineering decisions RSS",
+      motto: "One step at a time. Leave certainty to code and the horizon to people.",
       commandTitle: "Command Palette",
       commandKeys: ["↑↓ navigate", "↵ open", "esc close"],
       siteDesc: `I’m ${ELEVEN_AUTHOR}, a product designer and creator of AI products. I share my experiences in AI development, open source and GEO, alongside reflections on everyday life.`,
@@ -98,6 +98,7 @@ window.ELEVEN_DATA = {
       indexTitle: "elevenworld 大模型索引",
       corpusTitle: "elevenworld 中英文工程手稿全文",
       feedTitle: "elevenworld 决策档案 RSS",
+      motto: "一步一个脚印，把确定性交给代码，把地平线留给人。",
       commandTitle: "命令面板",
       commandKeys: ["↑↓ 选择", "↵ 打开", "esc 关闭"],
       siteDesc: `我是 ${ELEVEN_AUTHOR}，产品设计师，也是 AI 产品创造者。这里记录我在产品设计、AI 研发、开源实践与 GEO 实验中的探索，也分享生活感悟。`,
@@ -933,7 +934,6 @@ window.ELEVEN_DATA = {
   protocol: {
     en: {
       title: "Four questions to ask before writing code for an AI product",
-      intro: "elevenworld is a bilingual home for the product decisions I first wrote about at bycong.com. I now also cover open-source AI engines, checks for coding agents, model evaluation and training, and experiments in how search engines and AI systems find and cite content.",
       creed: "If rules can calculate it, never let a model guess. Code determines the result. AI explains it in plain language.",
       questions: [
         {
@@ -960,7 +960,6 @@ window.ELEVEN_DATA = {
     },
     zh: {
       title: "每写一行 AI 产品代码前，先回答四个问题",
-      intro: "elevenworld 是全新的双语硬核技术主场——完整承接并升级了原「剥洋葱 (bycong.com)」的产品取舍手记基因，进一步拓展至开源 AI 引擎、Coding Agent 规则关卡、模型评测训练与 SEO/GEO 双引擎可发现性实验。",
       creed: "能用规则算准的，绝不交给模型去猜。结论由确定性程序算定，AI 只负责讲人话。",
       questions: [
         {
